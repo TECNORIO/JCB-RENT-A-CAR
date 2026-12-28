@@ -16,8 +16,7 @@ Construir a plataforma web da **J C B Rent – Rent A Car, Lda** (Santo Tirso, P
 
 1. Este pack (separadores 1–5).
 2. O documento [JCB Rent a Car — Arquitetura da Plataforma v1.0](https://claude.ai/artifact/NhnjkUEY2VuARGB27tThw4), em especial as secções 6 (dados), 7 (IA), 9 (segurança) e 11 (cobertura SIGA).
-3. O conhecimento do projeto no Lovable (identidade visual e regras de negócio).
-4. Os documentos originais do Projeto: PRD v1.0, Instruções site (Ana), Design Comparativo, DRAFT RFQ, formulário SIGA 25242.
+3. Os documentos originais do Projeto: PRD v1.0, Instruções site (Ana), Design Comparativo, DRAFT RFQ, formulário SIGA 25242.
 
 Em caso de conflito, vale a fonte de ordem mais baixa. Uma dúvida que nenhuma fonte resolve → o agente escolhe a opção mais simples que respeite as regras de negócio, regista-a em `docs/DECISIONS.md` e continua.
 
@@ -25,13 +24,13 @@ Em caso de conflito, vale a fonte de ordem mais baixa. Uma dúvida que nenhuma f
 
 | Camada | Escolha | Notas |
 | --- | --- | --- |
-| Front-end | React 18 + TypeScript estrito + Vite (Lovable), Tailwind, shadcn/ui, TanStack Router/Query, react-hook-form + zod | Projeto Lovable existente `JCB Rent a Car` (workspace JCB’s Lovable) — continuar nele, nunca recriar |
+| Front-end | TanStack Start (React 19 + Vite + Nitro) + TypeScript estrito, Tailwind 4, shadcn/ui, TanStack Router/Query, react-hook-form + zod | Repositório `TECNORIO/JCB-RENT-A-CAR`, branch `main`; o Lovable já não é usado |
 | Backend | Supabase: Postgres 15 (RLS em tudo, `btree_gist`, `pg_cron`, `pg_net`), Auth (magic link clientes; e-mail+password+2FA admin), Storage (buckets privados), Edge Functions (Deno/TypeScript), Realtime | Migrações versionadas em `supabase/migrations/`, nunca alterações manuais na consola |
 | Esquemas | `core` (operação), `b2b`, `rfq`, `mart` (analítico, vistas materializadas), `public` só para vistas expostas | `location_id` em todas as entidades operacionais |
 | Integrações | Adaptadores em `src/integrations/<nome>/` com interface + mock + implementação real: `payments` (Stripe), `signature` (DocuSeal), `whatsapp` (360dialog), `invoicing` (API de faturação certificada AT), `telematics` (SaaS → JCBBORD), `email` (Resend/Brevo), `maps` (Google) | Chamados apenas a partir de Edge Functions; segredos no Supabase Vault |
 | IA | Edge Functions orquestram APIs externas (LLM com function calling, Document AI, deteção de danos); modelos próprios de previsão em `ai/` (Python, agendados) | Toda a saída de IA grava `model_version`, `confidence`, `created_by = 'ai'` e passa por override manual no admin |
 | BI | Esquema `mart` lido pelo Power BI Pro; dashboards internos no admin | KPIs SIGA calculados em vistas, nunca à mão |
-| Qualidade | ESLint + Prettier; Vitest para regras de negócio (`*.rules.test.ts`); Playwright para os 4 passos da reserva; Lighthouse ≥ 90 (performance, acessibilidade, SEO) | CI no GitHub ligado ao Lovable |
+| Qualidade | ESLint + Prettier; Vitest para regras de negócio (`*.rules.test.ts`); Playwright para os 4 passos da reserva; Lighthouse ≥ 90 (performance, acessibilidade, SEO) | CI no GitHub (Actions) |
 
 **Estrutura de pastas**
 
@@ -115,7 +114,7 @@ Seguir o separador 5 (Backlog) tarefa a tarefa; uma tarefa bloqueada por decisã
 - Nunca deixa uma decisão de IA com impacto financeiro (preço, caução, dano imputado, recusa KYC) sem override manual e sem registo em `audit_logs`.
 - Nunca expõe identidade ou preço exato de um concorrente no RFQ; bandas só com n ≥ 3.
 - Nunca escreve texto em português do Brasil, nem usa «você»; nunca introduz cores, fontes ou raios fora dos tokens.
-- Nunca recria o projeto Lovable, apaga migrações aplicadas, nem altera o esquema sem nova migração.
+- Nunca apaga migrações aplicadas, nem altera o esquema sem nova migração.
 - Nunca envia mensagens reais (WhatsApp, e-mail, SMS) a partir de ambientes que não sejam produção; em dev/staging os adaptadores usam mocks.
 - Nunca remove funcionalidades existentes para implementar novas — tudo entra atrás de feature flag.
 
