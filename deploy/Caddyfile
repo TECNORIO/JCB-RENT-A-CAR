@@ -1,0 +1,18 @@
+# HTTPS automático (Let's Encrypt). Apontar os DNS A/AAAA para o servidor antes de arrancar.
+jcbrentacar.com, www.jcbrentacar.com {
+  encode zstd gzip
+  reverse_proxy app:3000
+}
+
+# API do Supabase self-hosted (Kong) — usado pelo browser
+supabase.jcbrentacar.com {
+  reverse_proxy kong:8000
+}
+
+# Studio do Supabase — só para a equipa; proteger com auth básica ou VPN
+studio.jcbrentacar.com {
+  basicauth {
+    admin JDJhJDE0JHRyb2Nhcl9wZWxvX2hhc2hfYmNyeXB0
+  }
+  reverse_proxy studio:3000
+}

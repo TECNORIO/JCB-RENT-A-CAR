@@ -1,0 +1,36 @@
+# Servidor JCB — aplicação + proxy HTTPS. O Supabase self-hosted corre ao lado,
+# a partir do compose oficial (ver docs/06-deploy-servidor.md); partilham a rede "jcb".
+services:
+  app:
+    build:
+      context: ..
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
+    env_file: ../.env
+    restart: unless-stopped
+    networks: [jcb]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [jcb]
+    depends_on: [app]
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  jcb:
+    external: true   # criada uma vez: docker network create jcb
