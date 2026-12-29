@@ -119,3 +119,49 @@ do $$ declare n int; begin
 end $$;
 
 rollback;
+
+-- ===== 0009: balcões e agentes =====
+begin;
+-- 12) Público só vê balcões ativos (Leiria e Lisboa em abertura ficam escondidos)
+set local role anon;
+do $$ declare n int; begin
+  select count(*) into n from core.locations; if n <> 1 then raise exception 'FALHOU: anon vê % balcões', n; end if;
+  raise notice 'OK 12: público vê só o balcão ativo';
+end $$;
+reset role;
+-- 13) Reserva num balcão em abertura é recusada
+do $$ begin
+  begin
+    insert into core.bookings (location_id, category_id, pickup_kind, return_kind, period, driver_age, licence_years, segment, status)
+    select '11111111-1111-1111-1111-111111111112', id, 'balcao','balcao', tstzrange(now()+interval '5 days', now()+interval '8 days'), 30, 10, 'ligeiro', 'confirmada'
+    from core.vehicle_categories where code='L-B';
+    raise exception 'FALHOU: reserva em balcão inativo aceite';
+  exception when raise_exception then
+    if sqlerrm <> 'balcao_inativo' then raise; end if;
+    raise notice 'OK 13: reserva em balcão em abertura recusada';
+  end;
+end $$;
+-- 14) Abrir Leiria muda active para true e fica auditado; depois aceita reservas
+update core.locations set status = 'ativa' where id = '11111111-1111-1111-1111-111111111112';
+do $$ declare ok boolean; n int; begin
+  select active into ok from core.locations where id='11111111-1111-1111-1111-111111111112';
+  if not ok then raise exception 'FALHOU: active não sincronizado'; end if;
+  select count(*) into n from core.audit_logs where table_name='locations'; if n < 1 then raise exception 'FALHOU: abertura não auditada'; end if;
+  raise notice 'OK 14: abertura de balcão sincroniza active e audita';
+end $$;
+-- 15) Agente de outro balcão não pode ser associado; agente do balcão certo pode
+do $$ declare ag uuid; cat uuid; begin
+  select id into ag from core.agents where code='ST-001';
+  select id into cat from core.vehicle_categories where code='L-B';
+  begin
+    insert into core.bookings (location_id, category_id, pickup_kind, return_kind, period, driver_age, licence_years, segment, agent_id)
+    values ('11111111-1111-1111-1111-111111111112', cat, 'balcao','balcao', tstzrange(now()+interval '5 days', now()+interval '8 days'), 30, 10, 'ligeiro', ag);
+    raise exception 'FALHOU: agente de outro balcão aceite';
+  exception when raise_exception then
+    if sqlerrm <> 'agente_de_outro_balcao' then raise; end if;
+  end;
+  insert into core.bookings (location_id, category_id, pickup_kind, return_kind, period, driver_age, licence_years, segment, agent_id)
+  values ('11111111-1111-1111-1111-111111111111', cat, 'balcao','balcao', tstzrange(now()+interval '5 days', now()+interval '8 days'), 30, 10, 'ligeiro', ag);
+  raise notice 'OK 15: agente só se associa a reservas do seu balcão';
+end $$;
+rollback;

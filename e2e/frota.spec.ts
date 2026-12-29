@@ -23,3 +23,14 @@ test("a homepage mostra o widget de reserva a 375 px", async ({ page }) => {
   await expect(page.getByRole("button", { name: /encontrar carros/i })).toBeVisible();
   await expect(page.getByText(/Comercial/).first()).toBeVisible();
 });
+
+test("só o balcão ativo é devolvido ao site (Leiria e Lisboa em abertura ficam ocultos)", async ({
+  request,
+}) => {
+  // A função de servidor é chamada pela UI; aqui validamos pelo endpoint de RPC do TanStack Start
+  const res = await request.get("/frota");
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).not.toContain("Balcão Leiria");
+  expect(html).not.toContain("Balcão Lisboa");
+});

@@ -501,6 +501,10 @@ select cron.schedule('expire_drafts','*/15 * * * *', $$update core.bookings set 
 select cron.schedule('mark_no_show','*/10 * * * *', $$update core.bookings set status='no_show' where status='confirmada' and lower(period) < now() - interval '2 hours' and not exists (select 1 from core.inspections i where i.booking_id=bookings.id and i.kind='checkin')$$);
 ```
 
+## 0009_locations_agents.sql — balcões e agentes
+
+Ver o ficheiro em `supabase/migrations/0009_locations_agents.sql`: `locations.status` (em_abertura/ativa/suspensa/encerrada) com trigger que deriva `active`, contactos e responsável; `core.agents` (kind, status, code, comissão) agregados a um balcão; `bookings.agent_id` validado por trigger (agente ativo e do mesmo balcão); reservas só em balcões ativos; vista `core.locations_overview`.
+
 ## Seed mínimo
 
 Uma `location` (Santo Tirso, Rua José Dias da Costa 128, 4780-279, coordenadas a confirmar), 6 categorias (L-A citadino, L-B económico, L-C familiar, L-SUV, C-VAN pequena, C-VAN grande), 3 pacotes de cobertura (Básica 0 €, Média, Premium), 6 extras (GPS, cadeira criança, cadeira bebé, condutor adicional, km ilimitados, cadeado/porta-bicicletas), tarifas base por categoria e escalão, templates de mensagem (confirmação, lembrete, instruções, avaliação, assinatura, prolongamento) e a frota real importada de `supabase/seed/frota.csv` (a fornecer pela JCB).

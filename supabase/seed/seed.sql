@@ -1,11 +1,11 @@
 -- seed.sql — dados iniciais de EXEMPLO (frota e tarifas fictícias; editar no back-office /admin).
 -- Executar depois das migrações: psql ... < supabase/seed/seed.sql
 
-insert into core.locations (id, name, address, lat, lng, counter_hours, kiosk_24h, delivery_radius_km, delivery_fee_per_km)
+insert into core.locations (id, name, address, lat, lng, counter_hours, kiosk_24h, delivery_radius_km, delivery_fee_per_km, status, phone, email)
 values ('11111111-1111-1111-1111-111111111111', 'Balcão Santo Tirso',
   'Rua José Dias da Costa 128, 4780-279 Santo Tirso', 41.3416, -8.4778,
   '{"mon":["09:00","19:00"],"tue":["09:00","19:00"],"wed":["09:00","19:00"],"thu":["09:00","19:00"],"fri":["09:00","19:00"],"sat":["09:00","13:00"],"sun":[]}',
-  true, 10, 1.00)
+  true, 10, 1.00, 'ativa', '252 026 026', 'geral@jcbrentacar.com')
 on conflict (id) do nothing;
 
 insert into core.vehicle_categories (id, code, name, segment, seats, doors, transmission, fuel, min_age, base_excess, deposit, luggage, features, image_key, sort_order) values
@@ -73,3 +73,18 @@ insert into core.feature_flags (key, enabled) values
  ('reservas_online', true), ('pagamento_online', false), ('portal_b2b', false), ('chatbot', false),
  ('pricing_engine', false), ('rfq_marketplace', false), ('telematica', false), ('visao_computacional', false)
 on conflict (key) do nothing;
+
+-- Balcões futuros (abrem quando a administração mudar o estado para 'ativa' em /admin/balcoes)
+insert into core.locations (id, name, address, lat, lng, counter_hours, kiosk_24h, status, notes) values
+ ('11111111-1111-1111-1111-111111111112', 'Balcão Leiria', 'Morada a definir, Leiria', 39.7437, -8.8071,
+  '{"mon":["09:00","19:00"],"tue":["09:00","19:00"],"wed":["09:00","19:00"],"thu":["09:00","19:00"],"fri":["09:00","19:00"],"sat":["09:00","13:00"],"sun":[]}',
+  false, 'em_abertura', 'Abertura a confirmar pela administração'),
+ ('11111111-1111-1111-1111-111111111113', 'Balcão Lisboa', 'Morada a definir, Lisboa', 38.7223, -9.1393,
+  '{"mon":["09:00","19:00"],"tue":["09:00","19:00"],"wed":["09:00","19:00"],"thu":["09:00","19:00"],"fri":["09:00","19:00"],"sat":["09:00","13:00"],"sun":[]}',
+  false, 'em_abertura', 'Abertura a confirmar pela administração')
+on conflict (id) do nothing;
+
+-- Agente de exemplo agregado a Santo Tirso (editar/eliminar no admin)
+insert into core.agents (location_id, kind, status, code, name, email, phone, commission_pct) values
+ ('11111111-1111-1111-1111-111111111111', 'comercial', 'ativo', 'ST-001', 'Agente de exemplo', 'agente@jcbrentacar.com', '+351910242448', 5)
+on conflict (code) do nothing;
