@@ -20,11 +20,24 @@ export function JcbBadge({ children, className }: { children: ReactNode; classNa
   );
 }
 
-export function SectionHeading({ eyebrow, title, light }: { eyebrow?: string; title: string; light?: boolean }) {
+export function SectionHeading({
+  eyebrow,
+  title,
+  light,
+}: {
+  eyebrow?: string;
+  title: string;
+  light?: boolean;
+}) {
   return (
     <div className="mb-8">
       {eyebrow && (
-        <p className={cn("mb-2 text-sm font-semibold uppercase tracking-widest", light ? "text-brand" : "text-muted-foreground")}>
+        <p
+          className={cn(
+            "mb-2 text-sm font-semibold uppercase tracking-widest",
+            light ? "text-brand" : "text-muted-foreground",
+          )}
+        >
           {eyebrow}
         </p>
       )}
@@ -61,12 +74,18 @@ export function StepProgress({
                 aria-current={active ? "step" : undefined}
                 className="group w-full text-left disabled:cursor-not-allowed"
               >
-                <div className={cn("h-1.5 rounded-full", done || active ? "bg-brand" : "bg-border")} />
+                <div
+                  className={cn("h-1.5 rounded-full", done || active ? "bg-brand" : "bg-border")}
+                />
                 <div className="mt-2 flex items-center gap-2">
                   <span
                     className={cn(
                       "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      active ? "bg-ink text-brand" : done ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground",
+                      active
+                        ? "bg-ink text-brand"
+                        : done
+                          ? "bg-brand text-brand-foreground"
+                          : "bg-muted text-muted-foreground",
                     )}
                   >
                     {done ? <Check className="size-3.5" /> : i + 1}

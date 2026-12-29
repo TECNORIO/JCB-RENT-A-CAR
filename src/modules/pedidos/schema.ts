@@ -18,7 +18,10 @@ export const todayInPortugal = () =>
 const option = <T extends readonly [string, ...string[]]>(values: T) =>
   z.enum(values, { errorMap: () => ({ message: e.required }) });
 const required = (max: number) => z.string().trim().min(2, e.required).max(max);
-const phone = z.string().trim().regex(/^\+?[\d\s]{9,20}$/, e.phone);
+const phone = z
+  .string()
+  .trim()
+  .regex(/^\+?[\d\s]{9,20}$/, e.phone);
 const futureDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, e.date)

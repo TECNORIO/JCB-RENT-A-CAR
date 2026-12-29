@@ -10,9 +10,21 @@ import {
 
 const rules = [
   { icon: Wallet, title: t.points.earnTitle(POINTS_PER_EURO_ONLINE), text: t.points.earnText },
-  { icon: Gift, title: t.points.redeemTitle(POINTS_PER_REWARD, REWARD_EUROS), text: t.points.redeemText },
-  { icon: MessageSquareText, title: t.points.reviewTitle(REVIEW_POINTS), text: t.points.reviewText },
-  { icon: CalendarClock, title: t.points.validityTitle(POINTS_VALIDITY_MONTHS), text: t.points.validityText },
+  {
+    icon: Gift,
+    title: t.points.redeemTitle(POINTS_PER_REWARD, REWARD_EUROS),
+    text: t.points.redeemText,
+  },
+  {
+    icon: MessageSquareText,
+    title: t.points.reviewTitle(REVIEW_POINTS),
+    text: t.points.reviewText,
+  },
+  {
+    icon: CalendarClock,
+    title: t.points.validityTitle(POINTS_VALIDITY_MONTHS),
+    text: t.points.validityText,
+  },
 ];
 
 export function PointsRules() {

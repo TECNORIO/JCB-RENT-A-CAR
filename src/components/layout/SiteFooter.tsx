@@ -13,7 +13,16 @@ const legal = [
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20.5 12H12.5M20.5 12a8.5 8.5 0 1 1-2.6-6.1" />
     </svg>
   );
@@ -38,32 +47,70 @@ export function SiteFooter() {
         <div>
           <h3 className="mb-3 text-lg uppercase text-brand">{t.footer.legalTitle}</h3>
           <ul className="space-y-2 text-sm">
-            {legal.map((l) => <li key={l.to}><Link to={l.to} className="hover:text-brand">{l.label}</Link></li>)}
-            <li><a href={company.complaintsBookHref} target="_blank" rel="noreferrer" className="hover:text-brand">{t.footer.complaintsBook}</a></li>
+            {legal.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="hover:text-brand">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href={company.complaintsBookHref}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-brand"
+              >
+                {t.footer.complaintsBook}
+              </a>
+            </li>
           </ul>
         </div>
         <div>
           <h3 className="mb-3 text-lg uppercase text-brand">{t.footer.contactsTitle}</h3>
           <ul className="space-y-2 text-sm">
             {company.phones.map((p) => (
-              <li key={p}><a href={telHref(p)} className="flex items-center gap-2 hover:text-brand"><Phone className="size-4" />{p}</a></li>
+              <li key={p}>
+                <a href={telHref(p)} className="flex items-center gap-2 hover:text-brand">
+                  <Phone className="size-4" />
+                  {p}
+                </a>
+              </li>
             ))}
-            <li><a href={`mailto:${company.email}`} className="flex items-center gap-2 hover:text-brand"><Mail className="size-4 shrink-0" />{company.email}</a></li>
-            <li className="flex gap-2"><MapPin className="size-4 shrink-0" />{company.address}</li>
+            <li>
+              <a
+                href={`mailto:${company.email}`}
+                className="flex items-center gap-2 hover:text-brand"
+              >
+                <Mail className="size-4 shrink-0" />
+                {company.email}
+              </a>
+            </li>
+            <li className="flex gap-2">
+              <MapPin className="size-4 shrink-0" />
+              {company.address}
+            </li>
           </ul>
         </div>
         <div>
           <h3 className="mb-3 text-lg uppercase text-brand">{t.footer.followTitle}</h3>
           <div className="flex gap-3">
             {social.map(({ I, l, h }) => (
-              <a key={l} href={h} aria-label={l} className="flex size-10 items-center justify-center rounded-[var(--radius-btn)] border border-brand text-brand hover:bg-brand hover:text-brand-foreground">
+              <a
+                key={l}
+                href={h}
+                aria-label={l}
+                className="flex size-10 items-center justify-center rounded-[var(--radius-btn)] border border-brand text-brand hover:bg-brand hover:text-brand-foreground"
+              >
                 <I className="size-5" />
               </a>
             ))}
           </div>
         </div>
       </div>
-      <div className="border-t border-sidebar-border py-4 text-center text-xs opacity-70">{t.footer.rights(new Date().getFullYear())}</div>
+      <div className="border-t border-sidebar-border py-4 text-center text-xs opacity-70">
+        {t.footer.rights(new Date().getFullYear())}
+      </div>
     </footer>
   );
 }

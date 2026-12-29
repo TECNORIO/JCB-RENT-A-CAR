@@ -31,7 +31,8 @@ describe("regras de reserva", () => {
     expect(quote({ vehicle: v, days: 30, youngDriver: false }).young).toBe(0);
     for (const paymentMode of ["online", "misto", "balcao"] as const) {
       const base = { vehicle: v, days: 30, paymentMode };
-      const diff = quote({ ...base, youngDriver: true }).total - quote({ ...base, youngDriver: false }).total;
+      const diff =
+        quote({ ...base, youngDriver: true }).total - quote({ ...base, youngDriver: false }).total;
       expect(diff).toBeCloseTo(120);
     }
   });
@@ -42,13 +43,20 @@ describe("regras de reserva", () => {
   it("política de cancelamento 48h", () => {
     const booked = now;
     const pickup = new Date(now.getTime() + h(100));
-    expect(cancellationOutcome(booked, pickup, new Date(pickup.getTime() - h(48)))).toBe("reembolso_total");
-    expect(cancellationOutcome(booked, pickup, new Date(pickup.getTime() - h(47)))).toBe("cobranca_50");
-    expect(cancellationOutcome(booked, new Date(now.getTime() + h(47)), now)).toBe("nao_cancelavel");
+    expect(cancellationOutcome(booked, pickup, new Date(pickup.getTime() - h(48)))).toBe(
+      "reembolso_total",
+    );
+    expect(cancellationOutcome(booked, pickup, new Date(pickup.getTime() - h(47)))).toBe(
+      "cobranca_50",
+    );
+    expect(cancellationOutcome(booked, new Date(now.getTime() + h(47)), now)).toBe(
+      "nao_cancelavel",
+    );
   });
   it("pagamento online é o mais barato e ao balcão o mais caro", () => {
     const v = fleet[0]!;
-    const t = (m: "online" | "misto" | "balcao") => quote({ vehicle: v, days: 3, youngDriver: false, paymentMode: m }).total;
+    const t = (m: "online" | "misto" | "balcao") =>
+      quote({ vehicle: v, days: 3, youngDriver: false, paymentMode: m }).total;
     expect(t("online")).toBeLessThan(t("misto"));
     expect(t("balcao")).toBeGreaterThan(t("misto"));
   });

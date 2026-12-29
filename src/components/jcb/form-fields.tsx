@@ -12,12 +12,24 @@ export const labelCls =
 
 type Base = { id: string; label: string; error?: string | undefined; wrapperClassName?: string };
 
-function Wrapper({ id, label, error, wrapperClassName, children }: Base & { children: React.ReactNode }) {
+function Wrapper({
+  id,
+  label,
+  error,
+  wrapperClassName,
+  children,
+}: Base & { children: React.ReactNode }) {
   return (
     <div className={wrapperClassName}>
-      <label htmlFor={id} className={labelCls}>{label}</label>
+      <label htmlFor={id} className={labelCls}>
+        {label}
+      </label>
       {children}
-      {error && <p id={`${id}-erro`} className="mt-1 text-xs font-medium text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-erro`} className="mt-1 text-xs font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -27,28 +39,67 @@ const aria = (id: string, error?: string) => ({
   ...(error ? { "aria-describedby": `${id}-erro` } : {}),
 });
 
-export function TextField({ id, label, error, wrapperClassName, className, ...props }: Base & Omit<ComponentProps<"input">, "id">) {
+export function TextField({
+  id,
+  label,
+  error,
+  wrapperClassName,
+  className,
+  ...props
+}: Base & Omit<ComponentProps<"input">, "id">) {
   return (
-    <Wrapper id={id} label={label} error={error} {...(wrapperClassName ? { wrapperClassName } : {})}>
+    <Wrapper
+      id={id}
+      label={label}
+      error={error}
+      {...(wrapperClassName ? { wrapperClassName } : {})}
+    >
       <input id={id} {...aria(id, error)} {...props} className={cn(fieldCls, className)} />
     </Wrapper>
   );
 }
 
-export function SelectField({ id, label, error, wrapperClassName, options, ...props }: Base & Omit<ComponentProps<"select">, "id"> & { options: { value: string; label: string }[] }) {
+export function SelectField({
+  id,
+  label,
+  error,
+  wrapperClassName,
+  options,
+  ...props
+}: Base & Omit<ComponentProps<"select">, "id"> & { options: { value: string; label: string }[] }) {
   return (
-    <Wrapper id={id} label={label} error={error} {...(wrapperClassName ? { wrapperClassName } : {})}>
+    <Wrapper
+      id={id}
+      label={label}
+      error={error}
+      {...(wrapperClassName ? { wrapperClassName } : {})}
+    >
       <select id={id} {...aria(id, error)} {...props} className={fieldCls}>
         <option value="">{t.forms.select}</option>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </select>
     </Wrapper>
   );
 }
 
-export function TextAreaField({ id, label, error, wrapperClassName, ...props }: Base & Omit<ComponentProps<"textarea">, "id">) {
+export function TextAreaField({
+  id,
+  label,
+  error,
+  wrapperClassName,
+  ...props
+}: Base & Omit<ComponentProps<"textarea">, "id">) {
   return (
-    <Wrapper id={id} label={label} error={error} {...(wrapperClassName ? { wrapperClassName } : {})}>
+    <Wrapper
+      id={id}
+      label={label}
+      error={error}
+      {...(wrapperClassName ? { wrapperClassName } : {})}
+    >
       <textarea id={id} {...aria(id, error)} {...props} className={cn(fieldCls, "h-auto py-2")} />
     </Wrapper>
   );
@@ -67,7 +118,13 @@ export function FormStatus({ status }: { status: SendStatus }) {
   if (status === "idle") return null;
   const ok = status === "sent";
   return (
-    <p role={ok ? "status" : "alert"} className={cn("rounded-[var(--radius-card)] border-l-4 bg-muted p-3 text-sm", ok ? "border-available" : "border-destructive text-destructive")}>
+    <p
+      role={ok ? "status" : "alert"}
+      className={cn(
+        "rounded-[var(--radius-card)] border-l-4 bg-muted p-3 text-sm",
+        ok ? "border-available" : "border-destructive text-destructive",
+      )}
+    >
       {ok ? t.forms.success : t.forms.failure(company.phones[0])}
     </p>
   );

@@ -5,8 +5,25 @@ import { toast } from "sonner";
 import { CreditCard, Gift, Smartphone, Landmark, Minus, Plus } from "lucide-react";
 import { fleetQuery } from "@/modules/frota/queries";
 import { bookingSearchSchema, describeLocation } from "@/modules/reservas/search";
-import { ageAt, checkDriverAge, MIN_LICENCE_YEARS, rentalDays, validateDates, YOUNG_DRIVER_FEE_MAX, YOUNG_DRIVER_FEE_PER_DAY } from "@/modules/reservas/rules";
-import { eur, extras, paymentModes, protectionPackages, quote, type ExtraId, type PaymentModeId, type ProtectionId } from "@/modules/reservas/pricing";
+import {
+  ageAt,
+  checkDriverAge,
+  MIN_LICENCE_YEARS,
+  rentalDays,
+  validateDates,
+  YOUNG_DRIVER_FEE_MAX,
+  YOUNG_DRIVER_FEE_PER_DAY,
+} from "@/modules/reservas/rules";
+import {
+  eur,
+  extras,
+  paymentModes,
+  protectionPackages,
+  quote,
+  type ExtraId,
+  type PaymentModeId,
+  type ProtectionId,
+} from "@/modules/reservas/pricing";
 import { saveConfirmed, type PaymentMethod } from "@/modules/reservas/draft";
 import { CancellationNotice } from "@/modules/reservas/components/CancellationNotice";
 import { CustomerForm } from "@/modules/reservas/components/CustomerForm";
@@ -50,7 +67,9 @@ function ReservaPage() {
 
   const pickup = search.levData ? new Date(search.levData) : null;
   const dropoff = search.devData ? new Date(search.devData) : null;
-  const itineraryError = search.levData ? validateDates(pickup, dropoff) : t.booking.itineraryMissing;
+  const itineraryError = search.levData
+    ? validateDates(pickup, dropoff)
+    : t.booking.itineraryMissing;
   // Depois do passo 3, a data de nascimento prevalece sobre a idade indicada no itinerário.
   const driverAge = customer && pickup ? ageAt(customer.dataNascimento, pickup) : search.idade;
   const age = checkDriverAge(driverAge ?? NaN);
@@ -65,7 +84,16 @@ function ReservaPage() {
     [fleet, search.tipo],
   );
 
-  const q = vehicle ? quote({ vehicle, days, youngDriver: age.youngDriver, protection, extras: extraQty, paymentMode }) : null;
+  const q = vehicle
+    ? quote({
+        vehicle,
+        days,
+        youngDriver: age.youngDriver,
+        protection,
+        extras: extraQty,
+        paymentMode,
+      })
+    : null;
 
   function saveCustomer(c: CustomerDetails) {
     setCustomer(c);
@@ -84,8 +112,22 @@ function ReservaPage() {
     if (!vehicle || !q || !customer || !hasCreditCard) return;
     const ref = `JCB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
     saveConfirmed({
-      ref, createdAt: new Date().toISOString(), search, vehicleId: vehicle.id, days, protection, extras: extraQty,
-      paymentMode, paymentMethod: method, customer, total: q.total, youngDriverFee: q.young, points: pointsForOnlinePayment(q.payNow), payNow: q.payNow, payAtCounter: q.payAtCounter, deductible: q.deductible,
+      ref,
+      createdAt: new Date().toISOString(),
+      search,
+      vehicleId: vehicle.id,
+      days,
+      protection,
+      extras: extraQty,
+      paymentMode,
+      paymentMethod: method,
+      customer,
+      total: q.total,
+      youngDriverFee: q.young,
+      points: pointsForOnlinePayment(q.payNow),
+      payNow: q.payNow,
+      payAtCounter: q.payAtCounter,
+      deductible: q.deductible,
     });
     navigate({ to: "/reserva/confirmacao" });
   }
@@ -94,7 +136,12 @@ function ReservaPage() {
     <div className="bg-cream">
       <div className="mx-auto max-w-7xl px-4 py-8">
         <h1 className="mb-6 text-4xl uppercase">{t.booking.title}</h1>
-        <StepProgress steps={t.booking.steps} current={step} maxReached={maxReached} onSelect={go} />
+        <StepProgress
+          steps={t.booking.steps}
+          current={step}
+          maxReached={maxReached}
+          onSelect={go}
+        />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
           <section aria-live="polite">
@@ -103,36 +150,80 @@ function ReservaPage() {
                 {!itineraryOk && (
                   <div className="space-y-3">
                     {search.levData && (
-                      <p role="alert" className="rounded-[var(--radius-card)] border-l-4 border-destructive bg-card p-3 text-sm font-medium text-destructive">{itineraryError ?? age.message}</p>
+                      <p
+                        role="alert"
+                        className="rounded-[var(--radius-card)] border-l-4 border-destructive bg-card p-3 text-sm font-medium text-destructive"
+                      >
+                        {itineraryError ?? age.message}
+                      </p>
                     )}
-                    <BookingWidget key={JSON.stringify(search)} initial={search} title={t.booking.yourItinerary} className="max-w-md" />
+                    <BookingWidget
+                      key={JSON.stringify(search)}
+                      initial={search}
+                      title={t.booking.yourItinerary}
+                      className="max-w-md"
+                    />
                   </div>
                 )}
                 {itineraryOk && (
                   <>
                     <details className="rounded-[var(--radius-card)] bg-card p-4">
-                      <summary className="cursor-pointer text-sm font-semibold">{t.booking.changeItinerary}</summary>
-                      <BookingWidget key={JSON.stringify(search)} initial={search} title={t.booking.itinerary} className="mt-4 max-w-md shadow-none" />
+                      <summary className="cursor-pointer text-sm font-semibold">
+                        {t.booking.changeItinerary}
+                      </summary>
+                      <BookingWidget
+                        key={JSON.stringify(search)}
+                        initial={search}
+                        title={t.booking.itinerary}
+                        className="mt-4 max-w-md shadow-none"
+                      />
                     </details>
-                    <p className="text-sm text-muted-foreground">{t.booking.available(available.length, days)}</p>
-                    <p className="text-sm font-semibold">{t.widget.licenceNotice(MIN_LICENCE_YEARS)}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t.booking.available(available.length, days)}
+                    </p>
+                    <p className="text-sm font-semibold">
+                      {t.widget.licenceNotice(MIN_LICENCE_YEARS)}
+                    </p>
                     <div className="grid gap-6 sm:grid-cols-2">
                       {available.map((v) => {
-                        const { total, young } = quote({ vehicle: v, days, youngDriver: age.youngDriver });
+                        const { total, young } = quote({
+                          vehicle: v,
+                          days,
+                          youngDriver: age.youngDriver,
+                        });
                         const blocked = (driverAge ?? 0) < v.minAge;
                         return (
-                          <VehicleCard key={v.id} vehicle={v}
+                          <VehicleCard
+                            key={v.id}
+                            vehicle={v}
                             priceLabel={
                               <div>
                                 <p className="font-display text-3xl font-extrabold">{eur(total)}</p>
-                                <p className="text-xs text-muted-foreground">{t.booking.totalLine(days, eur(v.deductible))}</p>
-                                {young > 0 && <p className="text-xs font-semibold">{t.booking.youngIncluded(eur(young))}</p>}
+                                <p className="text-xs text-muted-foreground">
+                                  {t.booking.totalLine(days, eur(v.deductible))}
+                                </p>
+                                {young > 0 && (
+                                  <p className="text-xs font-semibold">
+                                    {t.booking.youngIncluded(eur(young))}
+                                  </p>
+                                )}
                               </div>
                             }
                             action={
-                              <Button variant={vehicleId === v.id ? "ink" : "cta"} size="sm" disabled={blocked}
-                                onClick={() => { setVehicleId(v.id); go(1); }}>
-                                {blocked ? t.vehicle.minAgeShort(v.minAge) : vehicleId === v.id ? t.booking.selected : t.booking.choose}
+                              <Button
+                                variant={vehicleId === v.id ? "ink" : "cta"}
+                                size="sm"
+                                disabled={blocked}
+                                onClick={() => {
+                                  setVehicleId(v.id);
+                                  go(1);
+                                }}
+                              >
+                                {blocked
+                                  ? t.vehicle.minAgeShort(v.minAge)
+                                  : vehicleId === v.id
+                                    ? t.booking.selected
+                                    : t.booking.choose}
                               </Button>
                             }
                           />
@@ -150,12 +241,29 @@ function ReservaPage() {
                   <h2 className="mb-4 text-3xl uppercase">{t.booking.protectionTitle}</h2>
                   <div className="grid gap-3 md:grid-cols-3">
                     {protectionPackages.map((p) => (
-                      <button key={p.id} type="button" onClick={() => setProtection(p.id)} aria-pressed={protection === p.id}
-                        className={cn("rounded-[var(--radius-card)] border-2 bg-card p-4 text-left", protection === p.id ? "border-brand ring-2 ring-brand" : "border-border hover:border-brand")}>
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setProtection(p.id)}
+                        aria-pressed={protection === p.id}
+                        className={cn(
+                          "rounded-[var(--radius-card)] border-2 bg-card p-4 text-left",
+                          protection === p.id
+                            ? "border-brand ring-2 ring-brand"
+                            : "border-border hover:border-brand",
+                        )}
+                      >
                         <p className="font-display text-xl font-extrabold uppercase">{p.name}</p>
                         <p className="text-sm text-muted-foreground">{p.description}</p>
-                        <p className="mt-2 text-sm">{t.booking.deductible}: <strong>{eur(Math.round(vehicle.deductible * p.deductibleFactor))}</strong></p>
-                        <p className="mt-1 font-semibold">{p.perDay ? `+${eur(p.perDay)}${t.common.perDay}` : t.booking.included}</p>
+                        <p className="mt-2 text-sm">
+                          {t.booking.deductible}:{" "}
+                          <strong>
+                            {eur(Math.round(vehicle.deductible * p.deductibleFactor))}
+                          </strong>
+                        </p>
+                        <p className="mt-1 font-semibold">
+                          {p.perDay ? `+${eur(p.perDay)}${t.common.perDay}` : t.booking.included}
+                        </p>
                       </button>
                     ))}
                   </div>
@@ -165,28 +273,60 @@ function ReservaPage() {
                   <ul className="divide-y divide-border rounded-[var(--radius-card)] bg-card">
                     {extras.map((e) => {
                       const n = extraQty[e.id] ?? 0;
-                      const set = (v: number) => setExtraQty((s) => ({ ...s, [e.id]: Math.max(0, Math.min(e.max, v)) }));
+                      const set = (v: number) =>
+                        setExtraQty((s) => ({ ...s, [e.id]: Math.max(0, Math.min(e.max, v)) }));
                       return (
                         <li key={e.id} className="flex items-center justify-between gap-3 p-4">
-                          <div><p className="font-semibold">{e.name}</p><p className="text-sm text-muted-foreground">{eur(e.perDay)}{t.common.perDay}</p></div>
+                          <div>
+                            <p className="font-semibold">{e.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {eur(e.perDay)}
+                              {t.common.perDay}
+                            </p>
+                          </div>
                           <div className="flex items-center gap-2">
-                            <Button variant="outline" size="icon" aria-label={t.booking.remove(e.name)} onClick={() => set(n - 1)} disabled={n === 0}><Minus /></Button>
-                            <span className="w-6 text-center font-bold" aria-live="polite">{n}</span>
-                            <Button variant="outline" size="icon" aria-label={t.booking.add(e.name)} onClick={() => set(n + 1)} disabled={n >= e.max}><Plus /></Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              aria-label={t.booking.remove(e.name)}
+                              onClick={() => set(n - 1)}
+                              disabled={n === 0}
+                            >
+                              <Minus />
+                            </Button>
+                            <span className="w-6 text-center font-bold" aria-live="polite">
+                              {n}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              aria-label={t.booking.add(e.name)}
+                              onClick={() => set(n + 1)}
+                              disabled={n >= e.max}
+                            >
+                              <Plus />
+                            </Button>
                           </div>
                         </li>
                       );
                     })}
                   </ul>
                 </div>
-                <Button variant="cta" size="lg" onClick={() => go(2)}>{t.booking.continue}</Button>
+                <Button variant="cta" size="lg" onClick={() => go(2)}>
+                  {t.booking.continue}
+                </Button>
               </div>
             )}
 
             {step === 2 && vehicle && pickup && (
               <div className="rounded-[var(--radius-card)] bg-card p-5">
                 <h2 className="mb-4 text-3xl uppercase">{t.booking.steps[2]}</h2>
-                <CustomerForm pickup={pickup} vehicleMinAge={vehicle.minAge} defaultValues={customer ?? undefined} onSubmit={saveCustomer} />
+                <CustomerForm
+                  pickup={pickup}
+                  vehicleMinAge={vehicle.minAge}
+                  defaultValues={customer ?? undefined}
+                  onSubmit={saveCustomer}
+                />
               </div>
             )}
 
@@ -196,13 +336,34 @@ function ReservaPage() {
                   <h2 className="mb-4 text-3xl uppercase">{t.booking.paymentMode}</h2>
                   <div className="grid gap-3 md:grid-cols-3">
                     {paymentModes.map((m) => {
-                      const modeTotal = vehicle ? quote({ vehicle, days, youngDriver: age.youngDriver, protection, extras: extraQty, paymentMode: m.id }).total : 0;
+                      const modeTotal = vehicle
+                        ? quote({
+                            vehicle,
+                            days,
+                            youngDriver: age.youngDriver,
+                            protection,
+                            extras: extraQty,
+                            paymentMode: m.id,
+                          }).total
+                        : 0;
                       return (
-                        <button key={m.id} type="button" onClick={() => setPaymentMode(m.id)} aria-pressed={paymentMode === m.id}
-                          className={cn("rounded-[var(--radius-card)] border-2 bg-card p-4 text-left", paymentMode === m.id ? "border-brand ring-2 ring-brand" : "border-border hover:border-brand")}>
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setPaymentMode(m.id)}
+                          aria-pressed={paymentMode === m.id}
+                          className={cn(
+                            "rounded-[var(--radius-card)] border-2 bg-card p-4 text-left",
+                            paymentMode === m.id
+                              ? "border-brand ring-2 ring-brand"
+                              : "border-border hover:border-brand",
+                          )}
+                        >
                           <p className="font-semibold">{m.name}</p>
                           <p className="text-xs text-muted-foreground">{m.note}</p>
-                          <p className="mt-2 font-display text-2xl font-extrabold">{eur(modeTotal)}</p>
+                          <p className="mt-2 font-display text-2xl font-extrabold">
+                            {eur(modeTotal)}
+                          </p>
                         </button>
                       );
                     })}
@@ -212,36 +373,78 @@ function ReservaPage() {
                   <div>
                     <h3 className="mb-3 text-2xl uppercase">{t.booking.method}</h3>
                     <div className="flex flex-wrap gap-2">
-                      {([["cartao", t.pricing.methods.cartao, CreditCard], ["mbway", t.pricing.methods.mbway, Smartphone], ["multibanco", t.pricing.methods.multibanco, Landmark]] as const).map(([id, label, I]) => (
-                        <button key={id} type="button" onClick={() => setMethod(id)} aria-pressed={method === id}
-                          className={cn("flex items-center gap-2 rounded-[var(--radius-btn)] border-2 px-4 py-2 font-semibold", method === id ? "border-brand bg-ink text-brand" : "border-border bg-card")}>
-                          <I className="size-4" />{label}
+                      {(
+                        [
+                          ["cartao", t.pricing.methods.cartao, CreditCard],
+                          ["mbway", t.pricing.methods.mbway, Smartphone],
+                          ["multibanco", t.pricing.methods.multibanco, Landmark],
+                        ] as const
+                      ).map(([id, label, I]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setMethod(id)}
+                          aria-pressed={method === id}
+                          className={cn(
+                            "flex items-center gap-2 rounded-[var(--radius-btn)] border-2 px-4 py-2 font-semibold",
+                            method === id
+                              ? "border-brand bg-ink text-brand"
+                              : "border-border bg-card",
+                          )}
+                        >
+                          <I className="size-4" />
+                          {label}
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
                 <label className="flex items-start gap-2 rounded-[var(--radius-card)] border-l-4 border-brand bg-card p-4 text-sm">
-                  <input type="checkbox" checked={hasCreditCard} onChange={(e) => setHasCreditCard(e.target.checked)} className="mt-0.5 size-4" />
-                  <span>{t.booking.creditCardBefore}<strong>{t.booking.creditCard}</strong>{t.booking.creditCardAfter(vehicle ? eur(vehicle.deposit) : "")}</span>
+                  <input
+                    type="checkbox"
+                    checked={hasCreditCard}
+                    onChange={(e) => setHasCreditCard(e.target.checked)}
+                    className="mt-0.5 size-4"
+                  />
+                  <span>
+                    {t.booking.creditCardBefore}
+                    <strong>{t.booking.creditCard}</strong>
+                    {t.booking.creditCardAfter(vehicle ? eur(vehicle.deposit) : "")}
+                  </span>
                 </label>
-                <div role="status" className="flex items-start gap-3 rounded-[var(--radius-card)] bg-brand p-4 text-brand-foreground">
+                <div
+                  role="status"
+                  className="flex items-start gap-3 rounded-[var(--radius-card)] bg-brand p-4 text-brand-foreground"
+                >
                   <Gift className="size-6 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold">{q.payNow > 0 ? t.points.bookingEarn(pointsForOnlinePayment(q.payNow)) : t.points.bookingNone}</p>
-                    <p className="text-sm">{t.points.name}: {t.points.bookingHint}</p>
+                    <p className="font-bold">
+                      {q.payNow > 0
+                        ? t.points.bookingEarn(pointsForOnlinePayment(q.payNow))
+                        : t.points.bookingNone}
+                    </p>
+                    <p className="text-sm">
+                      {t.points.name}: {t.points.bookingHint}
+                    </p>
                   </div>
                 </div>
                 <CancellationNotice />
                 <p className="text-xs text-muted-foreground">{t.booking.simulated}</p>
                 <Button variant="cta" size="xl" disabled={!hasCreditCard} onClick={confirm}>
-                  {paymentMode === "balcao" ? t.booking.confirm : t.booking.payAndConfirm(eur(q.payNow))}
+                  {paymentMode === "balcao"
+                    ? t.booking.confirm
+                    : t.booking.payAndConfirm(eur(q.payNow))}
                 </Button>
               </div>
             )}
 
             {step > 0 && !vehicle && (
-              <p className="rounded-[var(--radius-card)] bg-card p-4">{t.booking.chooseVehicleFirst} <button className="underline" onClick={() => go(0)}>{t.booking.backToStep1}</button></p>
+              <p className="rounded-[var(--radius-card)] bg-card p-4">
+                {t.booking.chooseVehicleFirst}{" "}
+                <button className="underline" onClick={() => go(0)}>
+                  {t.booking.backToStep1}
+                </button>
+              </p>
             )}
           </section>
 
@@ -249,25 +452,44 @@ function ReservaPage() {
             <div className="rounded-[var(--radius-card)] border-t-4 border-brand bg-ink p-5 text-ink-foreground">
               <h2 className="mb-3 text-2xl uppercase text-brand">{t.booking.summary}</h2>
               <dl className="space-y-2 text-sm">
-                <Row k={t.booking.pickup} v={`${describeLocation(search.lev, search.levMorada)}${pickup ? ` · ${pickup.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}` : ""}`} />
-                <Row k={t.booking.dropoff} v={`${describeLocation(search.dev, search.devMorada)}${dropoff ? ` · ${dropoff.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}` : ""}`} />
-                <Row k={t.booking.driver} v={driverAge ? t.booking.driverAge(driverAge, age.youngDriver) : "—"} />
+                <Row
+                  k={t.booking.pickup}
+                  v={`${describeLocation(search.lev, search.levMorada)}${pickup ? ` · ${pickup.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}` : ""}`}
+                />
+                <Row
+                  k={t.booking.dropoff}
+                  v={`${describeLocation(search.dev, search.devMorada)}${dropoff ? ` · ${dropoff.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}` : ""}`}
+                />
+                <Row
+                  k={t.booking.driver}
+                  v={driverAge ? t.booking.driverAge(driverAge, age.youngDriver) : "—"}
+                />
                 <Row k={t.booking.vehicle} v={chosen?.name ?? "—"} />
               </dl>
               {q && (
                 <dl className="mt-4 space-y-1 border-t border-sidebar-border pt-4 text-sm">
                   <Row k={t.booking.rental(days)} v={eur(q.base)} />
-                  {q.young > 0 && <Row k={`${t.booking.youngFee} (${t.booking.youngFeeDetail(YOUNG_DRIVER_FEE_PER_DAY, YOUNG_DRIVER_FEE_MAX)})`} v={eur(q.young)} />}
+                  {q.young > 0 && (
+                    <Row
+                      k={`${t.booking.youngFee} (${t.booking.youngFeeDetail(YOUNG_DRIVER_FEE_PER_DAY, YOUNG_DRIVER_FEE_MAX)})`}
+                      v={eur(q.young)}
+                    />
+                  )}
                   {q.protection > 0 && <Row k={t.booking.protection} v={eur(q.protection)} />}
                   {q.extrasTotal > 0 && <Row k={t.booking.extras} v={eur(q.extrasTotal)} />}
                   {step === 3 && <Row k={t.booking.modeAdjustment} v={eur(q.total - q.subtotal)} />}
                   <Row k={t.booking.deductible} v={eur(q.deductible)} />
-                  <div className="flex justify-between border-t border-sidebar-border pt-2 font-display text-2xl font-extrabold"><span>{t.booking.total}</span><span className="text-brand">{eur(step === 3 ? q.total : q.subtotal)}</span></div>
+                  <div className="flex justify-between border-t border-sidebar-border pt-2 font-display text-2xl font-extrabold">
+                    <span>{t.booking.total}</span>
+                    <span className="text-brand">{eur(step === 3 ? q.total : q.subtotal)}</span>
+                  </div>
                   <p className="text-xs opacity-70">{t.booking.vatIncluded}</p>
                 </dl>
               )}
             </div>
-            <Link to="/contacto" className="mt-3 block text-center text-sm underline">{t.booking.help}</Link>
+            <Link to="/contacto" className="mt-3 block text-center text-sm underline">
+              {t.booking.help}
+            </Link>
           </aside>
         </div>
       </div>
@@ -276,5 +498,10 @@ function ReservaPage() {
 }
 
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between gap-3"><dt className="opacity-70">{k}</dt><dd className="text-right font-medium">{v}</dd></div>;
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="opacity-70">{k}</dt>
+      <dd className="text-right font-medium">{v}</dd>
+    </div>
+  );
 }

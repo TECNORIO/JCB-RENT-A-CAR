@@ -41,7 +41,10 @@ export function quote(input: QuoteInput) {
   const young = input.youngDriver ? youngDriverFee(days) : 0;
   const prot = protectionPackages.find((p) => p.id === (input.protection ?? "base"))!;
   const protection = prot.perDay * days;
-  const extrasTotal = extras.reduce((sum, e) => sum + (input.extras?.[e.id] ?? 0) * e.perDay * days, 0);
+  const extrasTotal = extras.reduce(
+    (sum, e) => sum + (input.extras?.[e.id] ?? 0) * e.perDay * days,
+    0,
+  );
   const subtotal = base + young + protection + extrasTotal;
   const mode = paymentModes.find((m) => m.id === (input.paymentMode ?? "misto"))!;
   // O suplemento jovem fica fora do ajuste da modalidade, para nunca passar o máximo por aluguer.

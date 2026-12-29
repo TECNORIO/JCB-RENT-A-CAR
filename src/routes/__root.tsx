@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportError } from "../lib/error-reporting";
 import { t } from "@/i18n";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter, WhatsAppButton } from "@/components/layout/SiteFooter";
@@ -23,9 +23,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{t.root.notFoundTitle}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.root.notFoundText}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.root.notFoundText}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -43,7 +41,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -52,9 +50,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {t.root.errorTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.root.errorText}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.root.errorText}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {

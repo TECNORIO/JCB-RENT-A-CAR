@@ -14,7 +14,10 @@ export function useSendRequest() {
 
   async function send(data: RequestInput): Promise<boolean> {
     setStatus("idle");
-    const ok = await submit({ data }).then((r) => r.ok, () => false);
+    const ok = await submit({ data }).then(
+      (r) => r.ok,
+      () => false,
+    );
     setStatus(ok ? "sent" : "failed");
     if (ok) toast.success(t.forms.success);
     else toast.error(t.forms.failure(company.phones[0]));

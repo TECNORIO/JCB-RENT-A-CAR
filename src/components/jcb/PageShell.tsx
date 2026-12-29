@@ -2,11 +2,23 @@ import { Fragment, type ReactNode } from "react";
 import { t } from "@/i18n";
 import { SectionDivider } from "./primitives";
 
-export function PageHero({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
+export function PageHero({
+  eyebrow,
+  title,
+  intro,
+}: {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+}) {
   return (
     <section className="bg-ink text-ink-foreground">
       <div className="mx-auto max-w-7xl px-4 py-14">
-        {eyebrow && <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-brand">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-brand">
+            {eyebrow}
+          </p>
+        )}
         <h1 className="text-5xl uppercase md:text-6xl">{title}</h1>
         <SectionDivider className="mt-5 w-24" />
         {intro && <p className="mt-5 max-w-2xl text-lg opacity-90">{intro}</p>}
@@ -40,7 +52,10 @@ export function FeatureGrid({ items }: { items: { title: string; text: string }[
   return (
     <div className="mx-auto grid max-w-7xl gap-4 px-4 py-12 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((i) => (
-        <div key={i.title} className="rounded-[var(--radius-card)] border-l-4 border-brand bg-muted p-5">
+        <div
+          key={i.title}
+          className="rounded-[var(--radius-card)] border-l-4 border-brand bg-muted p-5"
+        >
           <h2 className="text-2xl uppercase">{i.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{i.text}</p>
         </div>

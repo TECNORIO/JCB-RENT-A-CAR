@@ -1,5 +1,5 @@
-
 ## Architecture
+
 - Business modules live in `src/modules/<modulo>` (reservas, frota, clientes, pedidos, admin); data access goes through `queries.ts` queryOptions so the local `src/data` source can be swapped for the database without touching UI.
 - Booking rules (min days, ages, cancellation) live in `src/modules/reservas/rules.ts` with tests; pricing in `pricing.ts` is a browser-side SIMULATION only and must move server-side when payments go live.
 - All visible copy is European Portuguese and lives in `src/i18n/pt-PT.ts`, read through `t` from `@/i18n`, so EN/ES can be added later; vehicle records stay in `src/data`. Colours/fonts/radii come only from tokens in `src/styles.css`.

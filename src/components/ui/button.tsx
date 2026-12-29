@@ -18,7 +18,8 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         cta: "bg-brand text-brand-foreground shadow-sm hover:bg-brand-hover uppercase tracking-wide font-bold",
         ink: "bg-ink text-ink-foreground hover:bg-ink/85",
-        outlineBrand: "border-2 border-brand text-current bg-transparent hover:bg-brand hover:text-brand-foreground",
+        outlineBrand:
+          "border-2 border-brand text-current bg-transparent hover:bg-brand hover:text-brand-foreground",
       },
       size: {
         default: "h-9 px-4 py-2",

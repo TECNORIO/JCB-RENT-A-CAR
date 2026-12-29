@@ -12,4 +12,5 @@ export const pointsForOnlinePayment = (paidOnline: number) =>
 export const discountForPoints = (points: number) =>
   Math.floor(Math.max(0, points) / POINTS_PER_REWARD) * REWARD_EUROS;
 
-export const pointsToNextReward = (points: number) => POINTS_PER_REWARD - (points % POINTS_PER_REWARD);
+export const pointsToNextReward = (points: number) =>
+  POINTS_PER_REWARD - (points % POINTS_PER_REWARD);

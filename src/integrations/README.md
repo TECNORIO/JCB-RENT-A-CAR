@@ -9,10 +9,11 @@ Cada pasta tem `types.ts` (contrato), `mock.server.ts` (implementação simulada
 - Para ligar um fornecedor real: criar `<fornecedor>.server.ts` com o mesmo contrato e trocá-lo em
   `index.server.ts`. As chaves ficam nos segredos do projeto, nunca no código.
 
-| Pasta | Fornecedor previsto |
-| --- | --- |
-| `payments` | Stripe |
-| `signature` | DocuSeal |
-| `whatsapp` | 360dialog |
-| `invoicing` | API de faturação certificada pela AT |
+| Pasta        | Fornecedor previsto                                            |
+| ------------ | -------------------------------------------------------------- |
+| `payments`   | Stripe                                                         |
+| `signature`  | DocuSeal                                                       |
+| `whatsapp`   | 360dialog                                                      |
+| `invoicing`  | API de faturação certificada pela AT                           |
 | `telematics` | Fornecedor SaaS, a substituir pelo dispositivo próprio JCBBORD |
+| `email`      | Resend (ativo quando `RESEND_API_KEY` está definida)           |

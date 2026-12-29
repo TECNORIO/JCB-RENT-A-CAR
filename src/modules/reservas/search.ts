@@ -24,5 +24,7 @@ export type BookingSearch = z.infer<typeof bookingSearchSchema>;
 
 export function describeLocation(kind?: LocationKind, morada?: string) {
   if (!kind) return "—";
-  return kind === "morada" ? t.locations.address(morada || t.locations.addressPending) : locationLabels[kind];
+  return kind === "morada"
+    ? t.locations.address(morada || t.locations.addressPending)
+    : locationLabels[kind];
 }

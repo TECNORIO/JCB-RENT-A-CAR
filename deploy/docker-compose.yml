@@ -33,4 +33,4 @@ volumes:
 
 networks:
   jcb:
-    external: true   # criada uma vez: docker network create jcb
+    external: true # criada uma vez: docker network create jcb

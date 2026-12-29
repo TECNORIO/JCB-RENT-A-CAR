@@ -16,7 +16,11 @@ export function rentalDays(pickup: Date, dropoff: Date): number {
   return Math.max(0, Math.ceil(hours / 24));
 }
 
-export function validateDates(pickup: Date | null, dropoff: Date | null, now = new Date()): string | null {
+export function validateDates(
+  pickup: Date | null,
+  dropoff: Date | null,
+  now = new Date(),
+): string | null {
   if (!pickup || !dropoff) return t.rules.datesMissing;
   if (pickup.getTime() < now.getTime()) return t.rules.pastPickup;
   if (dropoff.getTime() <= pickup.getTime()) return t.rules.dropoffBeforePickup;
@@ -31,7 +35,16 @@ export function checkDriverAge(age: number): AgeCheck {
   if (!Number.isFinite(age) || age < MIN_DRIVER_AGE)
     return { ok: false, youngDriver: false, message: t.rules.minAge(MIN_DRIVER_AGE) };
   if (age < YOUNG_DRIVER_AGE)
-    return { ok: true, youngDriver: true, message: t.rules.youngDriver(MIN_DRIVER_AGE, YOUNG_DRIVER_AGE - 1, YOUNG_DRIVER_FEE_PER_DAY, YOUNG_DRIVER_FEE_MAX) };
+    return {
+      ok: true,
+      youngDriver: true,
+      message: t.rules.youngDriver(
+        MIN_DRIVER_AGE,
+        YOUNG_DRIVER_AGE - 1,
+        YOUNG_DRIVER_FEE_PER_DAY,
+        YOUNG_DRIVER_FEE_MAX,
+      ),
+    };
   return { ok: true, youngDriver: false, message: null };
 }
 
@@ -49,7 +62,11 @@ export type CancellationOutcome = "reembolso_total" | "cobranca_50" | "nao_cance
 
 /** Política: reservas feitas com menos de 48h de antecedência não são canceláveis;
  * cancelamento até 48h antes do levantamento = reembolso total; depois = cobrança de 50%. */
-export function cancellationOutcome(bookedAt: Date, pickup: Date, cancelAt: Date): CancellationOutcome {
+export function cancellationOutcome(
+  bookedAt: Date,
+  pickup: Date,
+  cancelAt: Date,
+): CancellationOutcome {
   const leadHours = (pickup.getTime() - bookedAt.getTime()) / MS_HOUR;
   if (leadHours < FREE_CANCEL_HOURS) return "nao_cancelavel";
   const hoursBefore = (pickup.getTime() - cancelAt.getTime()) / MS_HOUR;

@@ -210,7 +210,8 @@ export const ptPT = {
     pastPickup: "A data de levantamento não pode estar no passado.",
     dropoffBeforePickup: "A devolução tem de ser posterior ao levantamento.",
     minDays: (days: number) => `A reserva mínima é de ${days} dias.`,
-    minAge: (age: number) => `Não é possível reservar: o condutor tem de ter pelo menos ${age} anos.`,
+    minAge: (age: number) =>
+      `Não é possível reservar: o condutor tem de ter pelo menos ${age} anos.`,
     youngDriver: (from: number, to: number, perDay: number, max: number) =>
       `Condutor jovem (${from} a ${to} anos): suplemento de ${perDay} €/dia, máximo de ${max} € por aluguer.`,
   },
@@ -410,7 +411,8 @@ export const ptPT = {
     select: "Selecione uma opção",
     sending: "A enviar…",
     success: "Obrigado! O seu pedido foi recebido.",
-    failure: (phone: string) => `Não foi possível enviar o pedido. Tente novamente ou ligue ${phone}.`,
+    failure: (phone: string) =>
+      `Não foi possível enviar o pedido. Tente novamente ou ligue ${phone}.`,
     privacyNote: "Os dados são usados apenas para responder a este pedido.",
     errors: {
       name: "Indique o seu nome.",
@@ -436,7 +438,8 @@ export const ptPT = {
 
   contact: {
     title: "Contacto",
-    metaDescription: "Fale com a JCB Rent a Car em Santo Tirso: telefone, WhatsApp, e-mail, formulário e mapa.",
+    metaDescription:
+      "Fale com a JCB Rent a Car em Santo Tirso: telefone, WhatsApp, e-mail, formulário e mapa.",
     talkToUs: "Fale connosco",
     suggestionTitle: "Pedir sugestão",
     intro: "Diga-nos o que precisa e ajudamos a escolher a viatura certa.",
@@ -478,7 +481,8 @@ export const ptPT = {
     },
     requestQuote: "Pedir orçamento",
     ratesTitle: "Tarifa à hora, ao quilómetro ou ao dia",
-    ratesText: "Aplicamos a tarifação mais adequada ao percurso e à duração do serviço, indicada no orçamento.",
+    ratesText:
+      "Aplicamos a tarifação mais adequada ao percurso e à duração do serviço, indicada no orçamento.",
     formEyebrow: "Orçamento",
     formTitle: "Pedido de orçamento",
     formIntro: "Indique o percurso e a data. Respondemos com um valor para o serviço.",
@@ -533,9 +537,15 @@ export const ptPT = {
     renewalTitle: "Renovação digital",
     renewalText: "O contrato renova-se sem deslocações ao balcão.",
     renewalSteps: [
-      { title: "Aviso", text: "Antes do fim do contrato, o cliente recebe a proposta de renovação." },
+      {
+        title: "Aviso",
+        text: "Antes do fim do contrato, o cliente recebe a proposta de renovação.",
+      },
       { title: "Escolha", text: "Confirma o prazo e os quilómetros, ou pede uma alteração." },
-      { title: "Assinatura", text: "Assina o novo contrato em formato digital e mantém a viatura." },
+      {
+        title: "Assinatura",
+        text: "Assina o novo contrato em formato digital e mantém a viatura.",
+      },
     ],
     benefitsTitle: "Incluído na mensalidade",
     benefits: [

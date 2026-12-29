@@ -173,18 +173,18 @@ Cada módulo tem user stories, regras, critérios de aceitação verificáveis e
 
 ## M12 · Módulos de IA (P2)
 
-| Módulo | Entrada → saída | Critério de aceitação |
-| --- | --- | --- |
-| Chatbot v1 → voicebot | mensagens → respostas, cotações, alterações, estado, handoff | ≥ 70% das conversas resolvidas sem humano em staging com 50 cenários de teste; voz com STT/TTS em PT |
-| Recomendador de extras/upgrades | contexto da reserva → 2 sugestões no passo 2 | taxa de aceitação medida em `booking_items.recommended` |
-| No-show e depósito dinâmico | reserva → risco 0–1, caução sugerida | caução ajustada dentro de limites configurados; override manual |
-| Visão computacional check-in/out | fotos → danos com confiança | danos com confiança < 0,7 vão para revisão; relatório comparativo PDF |
-| Manutenção preditiva v1 | telemática + histórico → previsão de avaria/próxima intervenção | ordens criadas automaticamente com justificação |
-| Multas, portagens, sinistros | PDF/e-mail → registo associado ao contrato → cobrança | matching por matrícula e período; notificação ao cliente; DSO medido |
-| Assistente de balcão e de conhecimento | pergunta → resposta com fonte (procedimentos, tarifas, seguros) | respostas citam o documento interno; acesso por perfil |
-| Sentimento e qualidade | reviews, chats → sentimento, temas, alertas | alerta quando 3 avaliações negativas seguidas numa semana |
-| LTV/churn | histórico → scores por cliente/empresa | scores visíveis no CRM; segmentos exportáveis |
-| Forecast de staffing | tráfego de balcão → previsão por hora | sugestão de escala semanal no admin |
+| Módulo                                 | Entrada → saída                                                 | Critério de aceitação                                                                                |
+| -------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Chatbot v1 → voicebot                  | mensagens → respostas, cotações, alterações, estado, handoff    | ≥ 70% das conversas resolvidas sem humano em staging com 50 cenários de teste; voz com STT/TTS em PT |
+| Recomendador de extras/upgrades        | contexto da reserva → 2 sugestões no passo 2                    | taxa de aceitação medida em `booking_items.recommended`                                              |
+| No-show e depósito dinâmico            | reserva → risco 0–1, caução sugerida                            | caução ajustada dentro de limites configurados; override manual                                      |
+| Visão computacional check-in/out       | fotos → danos com confiança                                     | danos com confiança < 0,7 vão para revisão; relatório comparativo PDF                                |
+| Manutenção preditiva v1                | telemática + histórico → previsão de avaria/próxima intervenção | ordens criadas automaticamente com justificação                                                      |
+| Multas, portagens, sinistros           | PDF/e-mail → registo associado ao contrato → cobrança           | matching por matrícula e período; notificação ao cliente; DSO medido                                 |
+| Assistente de balcão e de conhecimento | pergunta → resposta com fonte (procedimentos, tarifas, seguros) | respostas citam o documento interno; acesso por perfil                                               |
+| Sentimento e qualidade                 | reviews, chats → sentimento, temas, alertas                     | alerta quando 3 avaliações negativas seguidas numa semana                                            |
+| LTV/churn                              | histórico → scores por cliente/empresa                          | scores visíveis no CRM; segmentos exportáveis                                                        |
+| Forecast de staffing                   | tráfego de balcão → previsão por hora                           | sugestão de escala semanal no admin                                                                  |
 
 ## M13 · RFQ Marketplace e API pública (P2)
 

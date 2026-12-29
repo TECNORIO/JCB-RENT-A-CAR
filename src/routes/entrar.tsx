@@ -13,8 +13,15 @@ function Entrar() {
     <>
       <PageHero title={t.signIn.title} intro={t.signIn.intro} />
       <div className="mx-auto max-w-md px-4 py-12 text-center">
-        <Button asChild variant="cta" size="lg"><Link to="/reserva">{t.common.makeBooking}</Link></Button>
-        <Link to="/conta" className="mt-6 block text-sm font-semibold underline decoration-brand decoration-2 underline-offset-4">{t.signIn.seePoints}</Link>
+        <Button asChild variant="cta" size="lg">
+          <Link to="/reserva">{t.common.makeBooking}</Link>
+        </Button>
+        <Link
+          to="/conta"
+          className="mt-6 block text-sm font-semibold underline decoration-brand decoration-2 underline-offset-4"
+        >
+          {t.signIn.seePoints}
+        </Link>
       </div>
     </>
   );

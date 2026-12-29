@@ -31,13 +31,26 @@ export const Route = createFileRoute("/frota/")({
 
 type Filters = z.infer<typeof searchSchema>;
 
-function Chip<K extends keyof Filters>({ k, value, label, current }: { k: K; value: Filters[K]; label: string; current: Filters }) {
+function Chip<K extends keyof Filters>({
+  k,
+  value,
+  label,
+  current,
+}: {
+  k: K;
+  value: Filters[K];
+  label: string;
+  current: Filters;
+}) {
   const active = current[k] === value;
   return (
     <Link
       to="/frota"
       search={(prev) => ({ ...prev, [k]: active ? undefined : value })}
-      className={cn("rounded-[var(--radius-btn)] border-2 px-3 py-1.5 text-sm font-semibold", active ? "border-brand bg-ink text-brand" : "border-border bg-muted hover:border-brand")}
+      className={cn(
+        "rounded-[var(--radius-btn)] border-2 px-3 py-1.5 text-sm font-semibold",
+        active ? "border-brand bg-ink text-brand" : "border-border bg-muted hover:border-brand",
+      )}
     >
       {label}
     </Link>
@@ -82,12 +95,24 @@ function FleetPage() {
       {list.length === 0 ? (
         <div className="rounded-[var(--radius-card)] bg-muted p-8 text-center">
           <p className="mb-4">{t.fleet.empty}</p>
-          <Button asChild variant="ink"><Link to="/frota">{t.fleet.clear}</Link></Button>
+          <Button asChild variant="ink">
+            <Link to="/frota">{t.fleet.clear}</Link>
+          </Button>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((v) => (
-            <VehicleCard key={v.id} vehicle={v} action={<Button asChild variant="cta" size="sm"><Link to="/frota/$id" params={{ id: v.id }}>{t.fleet.details}</Link></Button>} />
+            <VehicleCard
+              key={v.id}
+              vehicle={v}
+              action={
+                <Button asChild variant="cta" size="sm">
+                  <Link to="/frota/$id" params={{ id: v.id }}>
+                    {t.fleet.details}
+                  </Link>
+                </Button>
+              }
+            />
           ))}
         </div>
       )}
@@ -98,7 +123,9 @@ function FleetPage() {
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-28 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="w-28 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </span>
       {children}
     </div>
   );

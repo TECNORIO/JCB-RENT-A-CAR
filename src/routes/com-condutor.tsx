@@ -15,7 +15,12 @@ export const Route = createFileRoute("/com-condutor")({
   component: ComCondutor,
 });
 
-const icons = { transfers: Plane, eventos: CalendarHeart, longa_duracao: CalendarRange, mudancas: Truck };
+const icons = {
+  transfers: Plane,
+  eventos: CalendarHeart,
+  longa_duracao: CalendarRange,
+  mudancas: Truck,
+};
 
 function ComCondutor() {
   const [service, setService] = useState<DriverService>();
@@ -36,14 +41,29 @@ function ComCondutor() {
             const I = icons[id];
             const s = w.services[id];
             return (
-              <article key={id} className="flex flex-col rounded-[var(--radius-card)] border-l-4 border-brand bg-muted p-6">
+              <article
+                key={id}
+                className="flex flex-col rounded-[var(--radius-card)] border-l-4 border-brand bg-muted p-6"
+              >
                 <I className="mb-3 size-9" aria-hidden="true" />
                 <h3 className="text-3xl uppercase">{s.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
                 <ul className="mb-5 mt-3 space-y-1 text-sm font-medium">
-                  {s.details.map((d) => <li key={d} className="flex gap-2"><Check className="size-4 shrink-0" aria-hidden="true" />{d}</li>)}
+                  {s.details.map((d) => (
+                    <li key={d} className="flex gap-2">
+                      <Check className="size-4 shrink-0" aria-hidden="true" />
+                      {d}
+                    </li>
+                  ))}
                 </ul>
-                <Button variant="cta" className="mt-auto self-start" aria-label={`${w.requestQuote}: ${s.title}`} onClick={() => choose(id)}>{w.requestQuote}</Button>
+                <Button
+                  variant="cta"
+                  className="mt-auto self-start"
+                  aria-label={`${w.requestQuote}: ${s.title}`}
+                  onClick={() => choose(id)}
+                >
+                  {w.requestQuote}
+                </Button>
               </article>
             );
           })}
