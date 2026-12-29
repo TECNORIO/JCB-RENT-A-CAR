@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { loadConfirmed, type ConfirmedBooking } from "@/modules/reservas/draft";
 import { t } from "@/i18n";
-import { fleet } from "@/data/fleet";
+import { useQuery } from "@tanstack/react-query";
+import { vehicleQuery } from "@/modules/frota/queries";
 import { eur, extras, paymentModes, protectionPackages } from "@/modules/reservas/pricing";
 import { describeLocation } from "@/modules/reservas/search";
 import { CancellationNotice } from "@/modules/reservas/components/CancellationNotice";
@@ -25,6 +26,10 @@ export const Route = createFileRoute("/reserva/confirmacao")({
 function Confirmacao() {
   const [b, setB] = useState<ConfirmedBooking | null | undefined>(undefined);
   useEffect(() => setB(loadConfirmed()), []);
+  const { data: v } = useQuery({
+    ...vehicleQuery(b?.vehicleId ?? ""),
+    enabled: Boolean(b?.vehicleId),
+  });
 
   if (b === undefined) return <div className="py-20" />;
   if (!b)
@@ -37,7 +42,6 @@ function Confirmacao() {
       </div>
     );
 
-  const v = fleet.find((x) => x.id === b.vehicleId);
   const mode = paymentModes.find((m) => m.id === b.paymentMode)!;
   const fmt = (s?: string) =>
     s ? new Date(s).toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" }) : "—";

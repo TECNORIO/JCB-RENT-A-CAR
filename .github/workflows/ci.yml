@@ -1,0 +1,36 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5433/jcb
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - name: Migrações + seed + testes de RLS (Postgres do serviço)
+        run: |
+          sudo apt-get install -y -q postgresql-client >/dev/null
+          psql -h 127.0.0.1 -p 5433 -U postgres -d postgres -c "create database jcb"
+          psql -h 127.0.0.1 -p 5433 -U postgres -d jcb -v ON_ERROR_STOP=1 -f supabase/test/00-shims-local.sql
+          for f in supabase/migrations/*.sql; do sed -E '/create extension if not exists (pg_cron|pg_net);/d' "$f" | psql -h 127.0.0.1 -p 5433 -U postgres -d jcb -v ON_ERROR_STOP=1 -q; done
+          psql -h 127.0.0.1 -p 5433 -U postgres -d jcb -v ON_ERROR_STOP=1 -q -f supabase/seed/seed.sql
+          psql -h 127.0.0.1 -p 5433 -U postgres -d jcb -v ON_ERROR_STOP=1 -f supabase/test/rls.test.sql
+      - run: bun run build
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run e2e

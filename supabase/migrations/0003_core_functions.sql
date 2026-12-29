@@ -1,12 +1,17 @@
 -- 0003_core_functions.sql — gerado a partir de docs/03-modelo-de-dados.md
 
 -- Helpers de autorização
-create or replace function core.current_role() returns core.user_role language sql stable as
+-- security definer: lêem core.profiles sem passar pela RLS (evita recursão nas políticas)
+create or replace function core.user_role() returns core.user_role
+  language sql stable security definer set search_path = core, public as
   $$ select role from core.profiles where id = auth.uid() $$;
-create or replace function core.current_location() returns uuid language sql stable as
+create or replace function core.current_location() returns uuid
+  language sql stable security definer set search_path = core, public as
   $$ select location_id from core.profiles where id = auth.uid() $$;
 create or replace function core.is_staff() returns boolean language sql stable as
-  $$ select core.current_role() in ('gerente','balcao','operacoes','financeiro') $$;
+  $$ select core.user_role() in ('gerente','balcao','operacoes','financeiro') $$;
+revoke all on function core.user_role(), core.current_location() from public;
+grant execute on function core.user_role(), core.current_location(), core.is_staff() to anon, authenticated, service_role;
 
 -- Disponibilidade por categoria num período (com buffer de limpeza)
 create or replace function core.available_categories(p_location uuid, p_period tstzrange, p_segment core.vehicle_segment)
@@ -17,7 +22,7 @@ returns table (category_id uuid, available_count int) language sql stable securi
     and not exists (
       select 1 from core.bookings b
       where b.vehicle_id = v.id and b.status in ('confirmada','em_curso')
-        and tstzrange(lower(b.period) - interval '3 hours', upper(b.period) + interval '3 hours') && p_period)
+        and core.buffered_period(b.period) && p_period)
     and not exists (select 1 from core.maintenance_orders m where m.vehicle_id = v.id and m.status in ('planeada','em_curso')
         and tstzrange(m.planned_at::timestamptz, coalesce(m.finished_at, m.planned_at::timestamptz + interval '2 days')) && p_period)
   group by v.category_id;
@@ -41,7 +46,7 @@ begin
   select ve.id into v from core.vehicles ve
   where ve.category_id = b.category_id and ve.location_id = b.location_id and ve.status not in ('manutencao','vendida')
     and not exists (select 1 from core.bookings x where x.vehicle_id = ve.id and x.status in ('confirmada','em_curso')
-       and tstzrange(lower(x.period) - interval '3 hours', upper(x.period) + interval '3 hours') && b.period)
+       and core.buffered_period(x.period) && b.period)
   order by ve.km asc limit 1;
   if v is null then raise exception 'sem_viatura_disponivel'; end if;
   update core.bookings set vehicle_id = v, updated_at = now() where id = p_booking;
@@ -62,7 +67,7 @@ $$;
 create or replace function core.audit() returns trigger language plpgsql security definer as $$
 begin
   insert into core.audit_logs(actor, actor_role, action, table_name, record_id, before, after)
-  values (auth.uid(), core.current_role(), tg_op, tg_table_name, coalesce(new.id::text, old.id::text), to_jsonb(old), to_jsonb(new));
+  values (auth.uid(), core.user_role(), tg_op, tg_table_name, coalesce(new.id::text, old.id::text), to_jsonb(old), to_jsonb(new));
   return coalesce(new, old);
 end $$;
 create trigger audit_bookings after insert or update or delete on core.bookings for each row execute function core.audit();

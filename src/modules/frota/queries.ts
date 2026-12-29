@@ -1,16 +1,8 @@
-// Camada de dados isolada da frota. Hoje lê dados locais; na fase seguinte
-// basta trocar estas funções por consultas à base de dados.
+// Camada de dados da frota para a UI (TanStack Query). Lê através de funções de servidor,
+// que consultam a base de dados ou, sem DATABASE_URL, os dados locais de src/data/fleet.ts.
 import { queryOptions } from "@tanstack/react-query";
-import { fleet, type Vehicle } from "@/data/fleet";
+import { getVehicle, listFleet } from "./fleet.functions";
 
-async function fetchFleet(): Promise<Vehicle[]> {
-  return fleet;
-}
-
-async function fetchVehicle(id: string): Promise<Vehicle | null> {
-  return fleet.find((v) => v.id === id) ?? null;
-}
-
-export const fleetQuery = () => queryOptions({ queryKey: ["frota"], queryFn: fetchFleet });
+export const fleetQuery = () => queryOptions({ queryKey: ["frota"], queryFn: () => listFleet() });
 export const vehicleQuery = (id: string) =>
-  queryOptions({ queryKey: ["frota", id], queryFn: () => fetchVehicle(id) });
+  queryOptions({ queryKey: ["frota", id], queryFn: () => getVehicle({ data: id }) });

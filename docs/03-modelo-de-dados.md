@@ -64,6 +64,9 @@ create table core.vehicle_categories (
   min_age int not null default 18,
   base_excess numeric(8,2) not null,        -- franquia base
   deposit numeric(8,2) not null,            -- caução
+  luggage text,                             -- texto de bagagem/carga para o site
+  features text[] not null default '{}',    -- destaques mostrados no site
+  image_key text,                           -- imagem representativa (src/assets ou Storage 'fleet')
   sort_order int not null default 100,
   active boolean not null default true
 );
@@ -156,9 +159,14 @@ create table core.bookings (
   constraint period_min_2_days check (upper(period) - lower(period) >= interval '2 days'),
   constraint driver_min_age check (driver_age >= 18 and licence_years >= 2)
 );
+-- Período com buffer de limpeza (3 h antes e depois); IMMUTABLE para poder entrar na constraint de exclusão
+create or replace function core.buffered_period(p tstzrange) returns tstzrange
+  language sql immutable parallel safe as
+  $$ select tstzrange(lower(p) - interval '3 hours', upper(p) + interval '3 hours', '[)') $$;
+
 -- Uma viatura nunca tem dois alugueres sobrepostos (com buffer de 3 h): exclusão por gist
 alter table core.bookings add constraint no_overlap
-  exclude using gist (vehicle_id with =, tstzrange(lower(period) - interval '3 hours', upper(period) + interval '3 hours') with &&)
+  exclude using gist (vehicle_id with =, core.buffered_period(period) with &&)
   where (vehicle_id is not null and status in ('confirmada','em_curso'));
 create index on core.bookings using gist (period);
 create index on core.bookings (status, location_id);
@@ -318,12 +326,17 @@ create table core.audit_logs (
 
 ```sql
 -- Helpers de autorização
-create or replace function core.current_role() returns core.user_role language sql stable as
+-- security definer: lêem core.profiles sem passar pela RLS (evita recursão nas políticas)
+create or replace function core.user_role() returns core.user_role
+  language sql stable security definer set search_path = core, public as
   $$ select role from core.profiles where id = auth.uid() $$;
-create or replace function core.current_location() returns uuid language sql stable as
+create or replace function core.current_location() returns uuid
+  language sql stable security definer set search_path = core, public as
   $$ select location_id from core.profiles where id = auth.uid() $$;
 create or replace function core.is_staff() returns boolean language sql stable as
-  $$ select core.current_role() in ('gerente','balcao','operacoes','financeiro') $$;
+  $$ select core.user_role() in ('gerente','balcao','operacoes','financeiro') $$;
+revoke all on function core.user_role(), core.current_location() from public;
+grant execute on function core.user_role(), core.current_location(), core.is_staff() to anon, authenticated, service_role;
 
 -- Disponibilidade por categoria num período (com buffer de limpeza)
 create or replace function core.available_categories(p_location uuid, p_period tstzrange, p_segment core.vehicle_segment)
@@ -334,7 +347,7 @@ returns table (category_id uuid, available_count int) language sql stable securi
     and not exists (
       select 1 from core.bookings b
       where b.vehicle_id = v.id and b.status in ('confirmada','em_curso')
-        and tstzrange(lower(b.period) - interval '3 hours', upper(b.period) + interval '3 hours') && p_period)
+        and core.buffered_period(b.period) && p_period)
     and not exists (select 1 from core.maintenance_orders m where m.vehicle_id = v.id and m.status in ('planeada','em_curso')
         and tstzrange(m.planned_at::timestamptz, coalesce(m.finished_at, m.planned_at::timestamptz + interval '2 days')) && p_period)
   group by v.category_id;
@@ -358,7 +371,7 @@ begin
   select ve.id into v from core.vehicles ve
   where ve.category_id = b.category_id and ve.location_id = b.location_id and ve.status not in ('manutencao','vendida')
     and not exists (select 1 from core.bookings x where x.vehicle_id = ve.id and x.status in ('confirmada','em_curso')
-       and tstzrange(lower(x.period) - interval '3 hours', upper(x.period) + interval '3 hours') && b.period)
+       and core.buffered_period(x.period) && b.period)
   order by ve.km asc limit 1;
   if v is null then raise exception 'sem_viatura_disponivel'; end if;
   update core.bookings set vehicle_id = v, updated_at = now() where id = p_booking;
@@ -379,7 +392,7 @@ $$;
 create or replace function core.audit() returns trigger language plpgsql security definer as $$
 begin
   insert into core.audit_logs(actor, actor_role, action, table_name, record_id, before, after)
-  values (auth.uid(), core.current_role(), tg_op, tg_table_name, coalesce(new.id::text, old.id::text), to_jsonb(old), to_jsonb(new));
+  values (auth.uid(), core.user_role(), tg_op, tg_table_name, coalesce(new.id::text, old.id::text), to_jsonb(old), to_jsonb(new));
   return coalesce(new, old);
 end $$;
 create trigger audit_bookings after insert or update or delete on core.bookings for each row execute function core.audit();
@@ -428,7 +441,7 @@ create policy public_read on core.extras for select using (active);
 create policy public_read on core.rates for select using (true);
 create policy public_read_flags on core.feature_flags for select using (true);
 create policy staff_all on core.vehicles for all using (core.is_staff()) with check (core.is_staff());
-create policy staff_write_rates on core.rates for insert with check (core.current_role() in ('gerente','financeiro'));
+create policy staff_write_rates on core.rates for insert with check (core.user_role() in ('gerente','financeiro'));
 
 -- Perfis: o próprio; staff lê todos
 create policy own_profile on core.profiles for select using (id = auth.uid() or core.is_staff());
@@ -442,8 +455,8 @@ create policy own_customer_update on core.customers for update using (profile_id
 create policy booking_customer on core.bookings for select using (
   customer_id in (select id from core.customers where profile_id = auth.uid())
   or (company_id is not null and company_id = (select company_id from core.profiles where id = auth.uid()))
-  or (core.is_staff() and (core.current_role() in ('gerente','financeiro') or location_id = core.current_location())));
-create policy booking_staff_write on core.bookings for update using (core.is_staff() and core.current_role() <> 'financeiro');
+  or (core.is_staff() and (core.user_role() in ('gerente','financeiro') or location_id = core.current_location())));
+create policy booking_staff_write on core.bookings for update using (core.is_staff() and core.user_role() <> 'financeiro');
 -- Inserção e transições de estado só por Edge Functions (service role); o cliente nunca insere diretamente.
 
 create policy items_follow_booking on core.booking_items for select using (exists (select 1 from core.bookings b where b.id = booking_id));
@@ -455,7 +468,7 @@ create policy reviews_public on core.reviews for select using (true);
 -- Operação: só staff
 create policy staff_only on core.inspections for all using (core.is_staff()) with check (core.is_staff());
 create policy staff_only on core.damages for all using (core.is_staff()) with check (core.is_staff());
-create policy staff_only on core.maintenance_orders for all using (core.is_staff() or core.current_role() = 'oficina');
+create policy staff_only on core.maintenance_orders for all using (core.is_staff() or core.user_role() = 'oficina');
 create policy staff_only on core.telematics_events for select using (core.is_staff());
 create policy staff_only on core.conversations for all using (core.is_staff());
 create policy staff_only on core.messages for all using (core.is_staff());
@@ -463,9 +476,9 @@ create policy staff_only on core.fines_tolls_claims for all using (core.is_staff
 create policy staff_only on core.deliveries for all using (core.is_staff() or driver_id = auth.uid());
 create policy staff_only on core.driver_services for all using (core.is_staff() or driver_id = auth.uid());
 create policy staff_only on core.message_templates for all using (core.is_staff());
-create policy gerente_only on core.ai_runs for select using (core.current_role() = 'gerente');
-create policy gerente_only on core.audit_logs for select using (core.current_role() in ('gerente','financeiro'));
-create policy gerente_flags on core.feature_flags for update using (core.current_role() = 'gerente');
+create policy gerente_only on core.ai_runs for select using (core.user_role() = 'gerente');
+create policy gerente_only on core.audit_logs for select using (core.user_role() in ('gerente','financeiro'));
+create policy gerente_flags on core.feature_flags for update using (core.user_role() = 'gerente');
 ```
 
 ## 0005\_b2b.sql, 0006\_rfq.sql, 0007\_mart.sql — resumo

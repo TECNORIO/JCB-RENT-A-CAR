@@ -29,6 +29,8 @@ Extensões necessárias (`btree_gist`, `pg_cron`, `pg_net`, `pgcrypto`) já vêm
 
 ## 3. Aplicar migrações e seed
 
+Antes de aplicar no servidor, o mesmo conjunto corre em local/CI com `scripts/db-local.sh reset && scripts/db-local.sh test` (Postgres 16 + shims de `supabase/test/00-shims-local.sql`). No Supabase real NÃO aplicar os shims. Acrescentar ao `.env` do Supabase self-hosted: `PGRST_DB_SCHEMAS=public,core,b2b,rfq,mart`.
+
 ```bash
 cd /opt/jcb-rent-a-car            # clone deste repositório
 for f in supabase/migrations/*.sql; do

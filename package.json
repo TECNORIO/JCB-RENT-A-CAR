@@ -13,7 +13,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "bun .output/server/index.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:reset": "scripts/db-local.sh reset",
+    "db:test": "scripts/db-local.sh test",
+    "e2e": "playwright test"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -71,10 +74,12 @@
     "tw-animate-css": "^1.3.4",
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "postgres": "^4.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@playwright/test": "1.63.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
     "@types/node": "^22.16.5",
@@ -89,7 +94,6 @@
     "globals": "^15.15.0",
     "jsdom": "^20.0.3",
     "nitro": "3.0.260603-beta",
-    "postgres": "^4.4.0",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",

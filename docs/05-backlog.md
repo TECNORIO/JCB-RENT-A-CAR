@@ -1,6 +1,7 @@
 # Backlog sequenciado
 
 > **Tarefa 0 — desacoplar do Lovable: Feito (2026-12-29)**, exceto 0.6 (fotos/logótipo reais: à espera da JCB).
+> **Tarefas 5, 6 e 9 — Feito (2026-12-29)** em base local; aplicar no servidor quando existir (tarefa 24). Tarefa 8 (pesquisa/disponibilidade pelo servidor) é a próxima.
 
 Tarefas na ordem em que devem ser executadas; cada uma referencia o módulo da especificação e termina com o seu critério de aceitação.
 

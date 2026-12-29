@@ -31,6 +31,9 @@ create table core.vehicle_categories (
   min_age int not null default 18,
   base_excess numeric(8,2) not null,        -- franquia base
   deposit numeric(8,2) not null,            -- caução
+  luggage text,                             -- texto de bagagem/carga para o site
+  features text[] not null default '{}',    -- destaques mostrados no site
+  image_key text,                           -- imagem representativa (src/assets ou Storage 'fleet')
   sort_order int not null default 100,
   active boolean not null default true
 );
@@ -123,9 +126,14 @@ create table core.bookings (
   constraint period_min_2_days check (upper(period) - lower(period) >= interval '2 days'),
   constraint driver_min_age check (driver_age >= 18 and licence_years >= 2)
 );
+-- Período com buffer de limpeza (3 h antes e depois); IMMUTABLE para poder entrar na constraint de exclusão
+create or replace function core.buffered_period(p tstzrange) returns tstzrange
+  language sql immutable parallel safe as
+  $$ select tstzrange(lower(p) - interval '3 hours', upper(p) + interval '3 hours', '[)') $$;
+
 -- Uma viatura nunca tem dois alugueres sobrepostos (com buffer de 3 h): exclusão por gist
 alter table core.bookings add constraint no_overlap
-  exclude using gist (vehicle_id with =, tstzrange(lower(period) - interval '3 hours', upper(period) + interval '3 hours') with &&)
+  exclude using gist (vehicle_id with =, core.buffered_period(period) with &&)
   where (vehicle_id is not null and status in ('confirmada','em_curso'));
 create index on core.bookings using gist (period);
 create index on core.bookings (status, location_id);

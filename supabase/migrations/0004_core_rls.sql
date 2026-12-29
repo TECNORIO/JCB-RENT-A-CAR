@@ -36,7 +36,7 @@ create policy public_read on core.extras for select using (active);
 create policy public_read on core.rates for select using (true);
 create policy public_read_flags on core.feature_flags for select using (true);
 create policy staff_all on core.vehicles for all using (core.is_staff()) with check (core.is_staff());
-create policy staff_write_rates on core.rates for insert with check (core.current_role() in ('gerente','financeiro'));
+create policy staff_write_rates on core.rates for insert with check (core.user_role() in ('gerente','financeiro'));
 
 -- Perfis: o próprio; staff lê todos
 create policy own_profile on core.profiles for select using (id = auth.uid() or core.is_staff());
@@ -50,8 +50,8 @@ create policy own_customer_update on core.customers for update using (profile_id
 create policy booking_customer on core.bookings for select using (
   customer_id in (select id from core.customers where profile_id = auth.uid())
   or (company_id is not null and company_id = (select company_id from core.profiles where id = auth.uid()))
-  or (core.is_staff() and (core.current_role() in ('gerente','financeiro') or location_id = core.current_location())));
-create policy booking_staff_write on core.bookings for update using (core.is_staff() and core.current_role() <> 'financeiro');
+  or (core.is_staff() and (core.user_role() in ('gerente','financeiro') or location_id = core.current_location())));
+create policy booking_staff_write on core.bookings for update using (core.is_staff() and core.user_role() <> 'financeiro');
 -- Inserção e transições de estado só por Edge Functions (service role); o cliente nunca insere diretamente.
 
 create policy items_follow_booking on core.booking_items for select using (exists (select 1 from core.bookings b where b.id = booking_id));
@@ -63,7 +63,7 @@ create policy reviews_public on core.reviews for select using (true);
 -- Operação: só staff
 create policy staff_only on core.inspections for all using (core.is_staff()) with check (core.is_staff());
 create policy staff_only on core.damages for all using (core.is_staff()) with check (core.is_staff());
-create policy staff_only on core.maintenance_orders for all using (core.is_staff() or core.current_role() = 'oficina');
+create policy staff_only on core.maintenance_orders for all using (core.is_staff() or core.user_role() = 'oficina');
 create policy staff_only on core.telematics_events for select using (core.is_staff());
 create policy staff_only on core.conversations for all using (core.is_staff());
 create policy staff_only on core.messages for all using (core.is_staff());
@@ -71,6 +71,6 @@ create policy staff_only on core.fines_tolls_claims for all using (core.is_staff
 create policy staff_only on core.deliveries for all using (core.is_staff() or driver_id = auth.uid());
 create policy staff_only on core.driver_services for all using (core.is_staff() or driver_id = auth.uid());
 create policy staff_only on core.message_templates for all using (core.is_staff());
-create policy gerente_only on core.ai_runs for select using (core.current_role() = 'gerente');
-create policy gerente_only on core.audit_logs for select using (core.current_role() in ('gerente','financeiro'));
-create policy gerente_flags on core.feature_flags for update using (core.current_role() = 'gerente');
+create policy gerente_only on core.ai_runs for select using (core.user_role() = 'gerente');
+create policy gerente_only on core.audit_logs for select using (core.user_role() in ('gerente','financeiro'));
+create policy gerente_flags on core.feature_flags for update using (core.user_role() = 'gerente');

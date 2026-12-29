@@ -8,13 +8,13 @@ values ('11111111-1111-1111-1111-111111111111', 'Balcão Santo Tirso',
   true, 10, 1.00)
 on conflict (id) do nothing;
 
-insert into core.vehicle_categories (id, code, name, segment, seats, doors, transmission, fuel, min_age, base_excess, deposit, sort_order) values
- ('22222222-0000-0000-0000-000000000001','L-A','Citadino',          'ligeiro',  4,5,'manual',    'gasolina', 18, 900, 300, 10),
- ('22222222-0000-0000-0000-000000000002','L-B','Económico',         'ligeiro',  5,5,'manual',    'gasolina', 18, 1000,400, 20),
- ('22222222-0000-0000-0000-000000000003','L-C','Familiar',          'ligeiro',  5,5,'automática','diesel',   21, 1200,500, 30),
- ('22222222-0000-0000-0000-000000000004','L-SUV','SUV',             'ligeiro',  5,5,'automática','híbrido',  23, 1500,600, 40),
- ('22222222-0000-0000-0000-000000000005','C-VAN-S','Carrinha pequena','comercial',2,4,'manual',  'diesel',   21, 1200,500, 50),
- ('22222222-0000-0000-0000-000000000006','C-VAN-L','Carrinha grande', 'comercial',3,4,'manual',  'diesel',   23, 1500,700, 60)
+insert into core.vehicle_categories (id, code, name, segment, seats, doors, transmission, fuel, min_age, base_excess, deposit, luggage, features, image_key, sort_order) values
+ ('22222222-0000-0000-0000-000000000001','L-A','Citadino',          'ligeiro',  4,5,'manual',    'gasolina', 18, 900, 300, '1 mala',        '{"Ar condicionado","Bluetooth","Ideal para cidade"}', 'car-compact', 10),
+ ('22222222-0000-0000-0000-000000000002','L-B','Económico',         'ligeiro',  5,5,'manual',    'gasolina', 18, 1000,400, '2 malas',       '{"Ar condicionado","Bluetooth","Apple CarPlay","Cruise control"}', 'car-compact', 20),
+ ('22222222-0000-0000-0000-000000000003','L-C','Familiar',          'ligeiro',  5,5,'automática','diesel',   21, 1200,500, '3 malas',       '{"Caixa automática","Ar climatizado","GPS integrado","Câmara traseira"}', 'car-family', 30),
+ ('22222222-0000-0000-0000-000000000004','L-SUV','SUV',             'ligeiro',  5,5,'automática','híbrido',  23, 1500,600, '3 malas',       '{"Híbrido","Caixa automática","Cruise control adaptativo","GPS"}', 'car-family', 40),
+ ('22222222-0000-0000-0000-000000000005','C-VAN-S','Carrinha pequena','comercial',2,4,'manual',  'diesel',   21, 1200,500, '3 m³ de carga', '{"Porta lateral","Divisória de carga","Bluetooth"}', 'van-cargo', 50),
+ ('22222222-0000-0000-0000-000000000006','C-VAN-L','Carrinha grande', 'comercial',3,4,'manual',  'diesel',   23, 1500,700, '12 m³ de carga','{"3 lugares","Porta lateral","Ganchos de amarração","Sensores traseiros"}', 'van-cargo', 60)
 on conflict (code) do nothing;
 
 -- Frota de exemplo (matrículas fictícias) — substituir pela frota real no admin
@@ -51,7 +51,7 @@ on conflict (code) do nothing;
 
 -- Tarifas de exemplo (€/dia) por categoria e escalão de duração; época base 2027
 insert into core.rates (category_id, season, valid_from, valid_to, min_days, max_days, price_per_day, price_per_month, km_included_per_day, price_per_extra_km, origin)
-select c.id, 'base', date '2027-01-01', date '2027-12-31', e.min_days, e.max_days,
+select c.id, 'base', date '2026-12-01', date '2027-12-31', e.min_days, e.max_days,
   round(p.base * e.factor, 2), case when e.min_days = 30 then round(p.base * 0.55 * 30, 2) end, 250, 0.15, 'manual'
 from (values ('L-A',29.0),('L-B',34.0),('L-C',44.0),('L-SUV',59.0),('C-VAN-S',45.0),('C-VAN-L',69.0)) as p(code, base)
 join core.vehicle_categories c on c.code = p.code
