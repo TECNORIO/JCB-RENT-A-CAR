@@ -193,6 +193,8 @@ export const ptPT = {
     timeLabel: (label: string) => `${label} — hora`,
     driverAge: "Idade do condutor",
     licenceNotice: (years: number) => `${years} anos de carta obrigatórios.`,
+    licenceYears: "Anos de carta",
+    station: "Balcão",
     submit: "Encontrar carros",
     suggestion: "Pedir sugestão",
   },
@@ -203,6 +205,24 @@ export const ptPT = {
     quiosque: "Quiosque Self-Service",
     address: (address: string) => `Morada: ${address}`,
     addressPending: "a indicar",
+  },
+
+  availability: {
+    searching: "A procurar viaturas disponíveis…",
+    station: (name: string) => `Balcão: ${name}`,
+    delivery: (km: number, fee: string) => `Entrega/recolha a ${km} km: ${fee}`,
+    errors: {
+      datas_invalidas: "As datas indicadas não são válidas.",
+      reserva_minima_2_dias: "A reserva mínima é de 2 dias.",
+      idade_insuficiente: "O condutor tem de ter pelo menos 18 anos.",
+      carta_insuficiente: "São necessários 2 anos de carta de condução.",
+      morada_nao_encontrada: "Não conseguimos localizar a morada indicada. Verifique a localidade.",
+      fora_do_raio:
+        "A morada fica fora do raio de 10 km do balcão. Escolha o balcão ou o quiosque.",
+      balcao_inativo: "Este balcão ainda não está a receber reservas.",
+      sem_disponibilidade:
+        "Sem viaturas disponíveis para estas datas. Experimente outras datas ou o outro tipo de viatura.",
+    } as Record<string, string>,
   },
 
   rules: {

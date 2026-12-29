@@ -15,10 +15,10 @@ function createSupabaseClient() {
     process.env["SUPABASE_PUBLISHABLE_KEY"];
 
   if (!url || !key) {
-    const message =
-      "Faltam as variáveis VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (ver .env.example).";
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+    // Sem lançar na consola em loop: quem precisa de sessão apanha o erro e segue anónimo.
+    throw new Error(
+      "Faltam as variáveis VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (ver .env.example).",
+    );
   }
 
   return createClient<Database>(url, key, {

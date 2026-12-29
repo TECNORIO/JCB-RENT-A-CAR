@@ -4,6 +4,11 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CreditCard, Gift, Smartphone, Landmark, Minus, Plus } from "lucide-react";
 import { fleetQuery } from "@/modules/frota/queries";
+import {
+  availabilityQuery,
+  availabilityInputSchema,
+} from "@/modules/reservas/availability.functions";
+import { useQuery } from "@tanstack/react-query";
 import { bookingSearchSchema, describeLocation } from "@/modules/reservas/search";
 import {
   ageAt,
@@ -83,6 +88,17 @@ function ReservaPage() {
     () => fleet.filter((v) => v.available && (!search.tipo || v.type === search.tipo)),
     [fleet, search.tipo],
   );
+  const availabilityInput = useMemo(() => {
+    const parsed = availabilityInputSchema.safeParse({
+      ...search,
+      idade: driverAge ?? search.idade,
+    });
+    return parsed.success ? parsed.data : null;
+  }, [search, driverAge]);
+  const availability = useQuery({
+    ...availabilityQuery(availabilityInput!),
+    enabled: Boolean(availabilityInput) && itineraryOk,
+  });
 
   const q = vehicle
     ? quote({
@@ -178,58 +194,85 @@ function ReservaPage() {
                         className="mt-4 max-w-md shadow-none"
                       />
                     </details>
-                    <p className="text-sm text-muted-foreground">
-                      {t.booking.available(available.length, days)}
-                    </p>
-                    <p className="text-sm font-semibold">
-                      {t.widget.licenceNotice(MIN_LICENCE_YEARS)}
-                    </p>
-                    <div className="grid gap-6 sm:grid-cols-2">
-                      {available.map((v) => {
-                        const { total, young } = quote({
-                          vehicle: v,
-                          days,
-                          youngDriver: age.youngDriver,
-                        });
-                        const blocked = (driverAge ?? 0) < v.minAge;
-                        return (
-                          <VehicleCard
-                            key={v.id}
-                            vehicle={v}
-                            priceLabel={
-                              <div>
-                                <p className="font-display text-3xl font-extrabold">{eur(total)}</p>
-                                <p className="text-xs text-muted-foreground">
-                                  {t.booking.totalLine(days, eur(v.deductible))}
-                                </p>
-                                {young > 0 && (
-                                  <p className="text-xs font-semibold">
-                                    {t.booking.youngIncluded(eur(young))}
-                                  </p>
-                                )}
-                              </div>
-                            }
-                            action={
-                              <Button
-                                variant={vehicleId === v.id ? "ink" : "cta"}
-                                size="sm"
-                                disabled={blocked}
-                                onClick={() => {
-                                  setVehicleId(v.id);
-                                  go(1);
-                                }}
-                              >
-                                {blocked
-                                  ? t.vehicle.minAgeShort(v.minAge)
-                                  : vehicleId === v.id
-                                    ? t.booking.selected
-                                    : t.booking.choose}
-                              </Button>
-                            }
-                          />
-                        );
-                      })}
-                    </div>
+                    {availability.isPending && (
+                      <p className="text-sm text-muted-foreground">{t.availability.searching}</p>
+                    )}
+                    {availability.data && !availability.data.ok && (
+                      <p
+                        role="alert"
+                        className="rounded-[var(--radius-card)] border-l-4 border-destructive bg-card p-3 text-sm font-medium text-destructive"
+                      >
+                        {t.availability.errors[availability.data.error] ?? availability.data.error}
+                      </p>
+                    )}
+                    {availability.data?.ok && (
+                      <>
+                        <p className="text-sm text-muted-foreground">
+                          {t.booking.available(
+                            availability.data.results.length,
+                            availability.data.days,
+                          )}
+                          {" · "}
+                          {t.availability.station(availability.data.stationName)}
+                          {availability.data.delivery.pickup && (
+                            <>
+                              {" · "}
+                              {t.availability.delivery(
+                                availability.data.delivery.pickup.km,
+                                eur(availability.data.delivery.pickup.fee),
+                              )}
+                            </>
+                          )}
+                        </p>
+                        <p className="text-sm font-semibold">
+                          {t.widget.licenceNotice(MIN_LICENCE_YEARS)}
+                        </p>
+                        <div className="grid gap-6 sm:grid-cols-2">
+                          {availability.data.results.map((r) => {
+                            const v = r.vehicle;
+                            const blocked = r.blockedByAge || !v.available;
+                            return (
+                              <VehicleCard
+                                key={v.id}
+                                vehicle={v}
+                                priceLabel={
+                                  <div>
+                                    <p className="font-display text-3xl font-extrabold">
+                                      {eur(r.total)}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {t.booking.totalLine(r.days, eur(r.excess))}
+                                    </p>
+                                    {r.young > 0 && (
+                                      <p className="text-xs font-semibold">
+                                        {t.booking.youngIncluded(eur(r.young))}
+                                      </p>
+                                    )}
+                                  </div>
+                                }
+                                action={
+                                  <Button
+                                    variant={vehicleId === v.id ? "ink" : "cta"}
+                                    size="sm"
+                                    disabled={blocked}
+                                    onClick={() => {
+                                      setVehicleId(v.id);
+                                      go(1);
+                                    }}
+                                  >
+                                    {r.blockedByAge
+                                      ? t.vehicle.minAgeShort(v.minAge)
+                                      : vehicleId === v.id
+                                        ? t.booking.selected
+                                        : t.booking.choose}
+                                  </Button>
+                                }
+                              />
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
               </div>

@@ -17,6 +17,8 @@ export const bookingSearchSchema = z.object({
   levData: z.string().optional(), // ISO local "YYYY-MM-DDTHH:mm"
   devData: z.string().optional(),
   idade: z.coerce.number().int().min(0).max(120).optional(),
+  carta: z.coerce.number().int().min(0).max(80).optional(), // anos de carta
+  balcao: z.string().optional(), // id do balcão (quando há mais do que um ativo)
   tipo: z.enum(["comercial", "ligeiro"]).optional(),
   viatura: z.string().optional(),
 });

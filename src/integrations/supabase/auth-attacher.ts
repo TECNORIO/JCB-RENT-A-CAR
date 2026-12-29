@@ -1,15 +1,19 @@
 // Middleware de cliente: anexa o token da sessão Supabase às chamadas de funções de servidor.
 import { createMiddleware } from "@tanstack/react-start";
-import { supabase } from "./client";
 
-// Must be registered as a global `functionMiddleware` in `src/start.ts`; otherwise
-// the browser never attaches the bearer token to serverFn RPCs.
+// Registado como `functionMiddleware` global em `src/start.ts`; sem ele o browser nunca
+// envia o bearer token nas RPCs. Sem Supabase configurado (dev de UI, pesquisa pública)
+// as chamadas seguem anónimas em vez de falhar.
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    return next({
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+    let token: string | undefined;
+    try {
+      const { supabase } = await import("./client");
+      const { data } = await supabase.auth.getSession();
+      token = data.session?.access_token;
+    } catch {
+      token = undefined;
+    }
+    return next({ headers: token ? { Authorization: `Bearer ${token}` } : {} });
   },
 );

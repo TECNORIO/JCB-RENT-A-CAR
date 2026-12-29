@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { stationsQuery } from "@/modules/locais/stations.functions";
 import { AlertTriangle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
@@ -135,6 +137,10 @@ export function BookingWidget({
   const [devDate, setDevDate] = useState(initial?.devData?.slice(0, 10) ?? "");
   const [devTime, setDevTime] = useState(initial?.devData?.slice(11, 16) ?? "10:00");
   const [idade, setIdade] = useState<string>(initial?.idade ? String(initial.idade) : "30");
+  const [carta, setCarta] = useState<string>(initial?.carta ? String(initial.carta) : "5");
+  const { data: stations } = useQuery(stationsQuery());
+  const [balcao, setBalcao] = useState<string | undefined>(initial?.balcao);
+  const stationId = balcao ?? stations?.[0]?.id;
   const [tipo, setTipo] = useState<"comercial" | "ligeiro">(initial?.tipo ?? "ligeiro");
   const [today, setToday] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -177,6 +183,8 @@ export function BookingWidget({
         levData: `${levDate}T${levTime}`,
         devData: `${devDate}T${devTime}`,
         idade: Number(idade),
+        carta: Number(carta),
+        balcao: stationId,
         tipo,
       },
     });
@@ -216,6 +224,25 @@ export function BookingWidget({
       </div>
 
       <div className="flex flex-col gap-3">
+        {stations && stations.length > 1 && (
+          <div>
+            <label htmlFor="bw-balcao" className={labelCls}>
+              {t.widget.station}
+            </label>
+            <select
+              id="bw-balcao"
+              value={stationId ?? ""}
+              onChange={(e) => setBalcao(e.target.value)}
+              className={fieldCls}
+            >
+              {stations.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <LocationField
           id="bw-lev"
           label={t.widget.pickupPlace}
@@ -252,19 +279,38 @@ export function BookingWidget({
         />
 
         <div>
-          <label htmlFor="bw-idade" className={labelCls}>
-            {t.widget.driverAge}
-          </label>
-          <input
-            id="bw-idade"
-            type="number"
-            inputMode="numeric"
-            min={18}
-            max={99}
-            value={idade}
-            onChange={(e) => setIdade(e.target.value)}
-            className={fieldCls}
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="bw-idade" className={labelCls}>
+                {t.widget.driverAge}
+              </label>
+              <input
+                id="bw-idade"
+                type="number"
+                inputMode="numeric"
+                min={18}
+                max={99}
+                value={idade}
+                onChange={(e) => setIdade(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+            <div>
+              <label htmlFor="bw-carta" className={labelCls}>
+                {t.widget.licenceYears}
+              </label>
+              <input
+                id="bw-carta"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={80}
+                value={carta}
+                onChange={(e) => setCarta(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+          </div>
           <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
             <Info className="size-3.5" />
             {t.widget.licenceNotice(MIN_LICENCE_YEARS)}

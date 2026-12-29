@@ -61,3 +61,29 @@ describe("regras de reserva", () => {
     expect(t("balcao")).toBeGreaterThan(t("misto"));
   });
 });
+
+describe("casos-limite (definição de pronto)", () => {
+  it("2 dias exatos são aceites; 47 h 59 min não", () => {
+    const now = new Date("2027-03-01T10:00:00");
+    const p = new Date("2027-03-05T10:00:00");
+    expect(validateDates(p, new Date("2027-03-07T10:00:00"), now)).toBeNull();
+    expect(validateDates(p, new Date("2027-03-07T09:59:00"), now)).not.toBeNull();
+  });
+  it("23 anos e 364 dias ainda é condutor jovem; 24 anos já não", () => {
+    const at = new Date("2027-06-30T10:00:00");
+    expect(ageAt("2003-07-01", at)).toBe(23);
+    expect(checkDriverAge(ageAt("2003-07-01", at)).youngDriver).toBe(true);
+    expect(ageAt("2003-06-30", at)).toBe(24);
+    expect(checkDriverAge(ageAt("2003-06-30", at)).youngDriver).toBe(false);
+  });
+  it("cancelamento a 48 h exatas reembolsa; a 47 h 59 min cobra 50 %", () => {
+    const booked = new Date("2027-03-01T10:00:00");
+    const pickup = new Date("2027-03-10T10:00:00");
+    expect(cancellationOutcome(booked, pickup, new Date("2027-03-08T10:00:00"))).toBe(
+      "reembolso_total",
+    );
+    expect(cancellationOutcome(booked, pickup, new Date("2027-03-08T10:01:00"))).toBe(
+      "cobranca_50",
+    );
+  });
+});
