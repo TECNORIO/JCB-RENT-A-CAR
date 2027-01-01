@@ -14,18 +14,18 @@ Tarefas na ordem em que devem ser executadas; cada uma referencia o módulo da e
 | 2   | Homepage, header sticky, rodapé, WhatsApp flutuante, páginas estáticas (empresas, com condutor, longa duração, contacto, legais)                   | M1     | 1          | Feito     | Lighthouse ≥ 90 mobile                                               |
 | 3   | Frota e ficha de viatura com dados mock; wizard 4 passos estático; pagamento simulado                                                              | M1–M3  | 1          | Feito     | Fluxo completo navega sem erros a 375 px                             |
 | 4   | `i18n/pt-PT.ts`, adaptadores mock em `src/integrations/`                                                                                           | —      | —          | Feito     | Nenhum texto em JSX; interfaces exportadas                           |
-| 5   | Ligar Supabase ao projeto Lovable; aplicar `0001`–`0004` + `0008`; seed de categorias, coberturas, extras, tarifas, templates; importar frota real | Dados  | —          | Por fazer | Testes RLS com 3 perfis passam; `select` anónimo a `customers` falha |
-| 6   | `docs/DECISIONS.md`, `CHANGELOG.md`, `RUNBOOK.md`; CI (lint, Vitest, Playwright smoke)                                                             | —      | —          | Por fazer | CI verde no GitHub                                                   |
+| 5   | Ligar Supabase ao projeto Lovable; aplicar `0001`–`0004` + `0008`; seed de categorias, coberturas, extras, tarifas, templates; importar frota real | Dados  | —          | Feito | Testes RLS com 3 perfis passam; `select` anónimo a `customers` falha |
+| 6   | `docs/DECISIONS.md`, `CHANGELOG.md`, `RUNBOOK.md`; CI (lint, Vitest, Playwright smoke)                                                             | —      | —          | Feito | CI verde no GitHub                                                   |
 
 ## Fase A — MVP (jan–fev 2027) → gate: go-live do site
 
 | #   | Tarefa                                                                                                  | Módulo | Depende de | Estado    | Critério de aceitação                             |
 | --- | ------------------------------------------------------------------------------------------------------- | ------ | ---------- | --------- | ------------------------------------------------- |
-| 7   | `modules/precos/rules.ts` + testes (escalões, época, jovem, entrega, modalidades, pontos, cancelamento) | M2/M3  | 5          | Por fazer | 100% dos casos-limite do separador 1 §4           |
-| 8   | `search-availability` + widget ligado (Maps raio 10 km)                                                 | M2     | 7          | Por fazer | Critérios M2                                      |
-| 9   | `/frota` e `/frota/:id` a ler de `vehicle_categories`/`vehicles`/`rates`                                | M1     | 5          | Por fazer | Preço «desde» correto para 2 dias                 |
-| 10  | `booking-draft`, `booking-quote`, retoma por e-mail                                                     | M3     | 7          | Por fazer | Rascunho sobrevive a refresh e a 72 h             |
-| 11  | `ocr-document` + passo 3 com pré-preenchimento e validação de idade/carta                               | M3/M4  | 10         | Por fazer | 90% dos campos preenchidos em documentos de teste |
+| 7   | `modules/precos/rules.ts` + testes (escalões, época, jovem, entrega, modalidades, pontos, cancelamento) | M2/M3  | 5          | Feito | 100% dos casos-limite do separador 1 §4           |
+| 8   | `search-availability` + widget ligado (Maps raio 10 km)                                                 | M2     | 7          | Feito | Critérios M2                                      |
+| 9   | `/frota` e `/frota/:id` a ler de `vehicle_categories`/`vehicles`/`rates`                                | M1     | 5          | Feito | Preço «desde» correto para 2 dias                 |
+| 10  | `booking-draft`, `booking-quote`, retoma por e-mail                                                     | M3     | 7          | Feito | Rascunho sobrevive a refresh e a 72 h             |
+| 11  | `ocr-document` + passo 3 com pré-preenchimento e validação de idade/carta                               | M3/M4  | 10         | Feito | 90% dos campos preenchidos em documentos de teste |
 | 12  | Stripe: `booking-submit`, `stripe-webhook`, caução, 3 modalidades, MB WAY/Multibanco                    | M3     | 10         | Feito (2027-01-01; MB WAY/Multibanco à espera da conta Stripe) | Webhook confirma; sem webhook expira em 30 min    |
 | 13  | `confirm-booking`: `assign_vehicle`, pontos, página de confirmação                                      | M3     | 12         | Feito (2027-01-01) | Viatura atribuída; `no_overlap` nunca viola       |
 | 14  | `generate-contract` (templates por tipo, declaração < 24 anos) + `signature` DocuSeal + webhook         | M4     | 13         | Por fazer | PDF assinado em Storage em < 10 min no teste      |
