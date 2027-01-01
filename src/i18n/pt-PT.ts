@@ -220,6 +220,28 @@ export const ptPT = {
     read: (pct: number) => `Lido (confiança ${pct} %). Confirme os campos.`,
     saved: "Guardado.",
   },
+  confirmationStatus: {
+    rascunho: "Rascunho",
+    pendente_pagamento: "A aguardar confirmação do pagamento…",
+    confirmada: "Reserva confirmada — viatura atribuída",
+    em_curso: "Aluguer em curso",
+    concluida: "Aluguer concluído",
+    cancelada: "Reserva cancelada",
+    no_show: "Sem comparência",
+  } as Record<string, string>,
+  confirmEmail: {
+    subject: (ref: string) => `Reserva ${ref} confirmada — JCB Rent a Car`,
+    body: (name: string, ref: string, total: number) =>
+      `Olá ${name},\n\nA sua reserva ${ref} está confirmada. Total: ${total.toFixed(2).replace(".", ",")} €.\nEnviaremos o contrato para assinatura e as instruções de levantamento.\n\nJCB Rent a Car · 252 026 026 · geral@jcbrentacar.com`,
+  },
+  payment: {
+    simulated: "Pagamento simulado (ambiente de testes)",
+    simulateButton: "Simular pagamento e confirmar",
+    processing: "A processar o pagamento…",
+    failed: "O pagamento não foi concluído. Tente novamente ou escolha outro método.",
+    stripeMissing:
+      "O pagamento online ainda não está ativo. Escolha «Pagamento ao balcão» ou contacte-nos.",
+  },
   quoteLines: {
     daily: "Diária",
     coverage: "Cobertura",

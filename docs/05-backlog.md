@@ -26,8 +26,8 @@ Tarefas na ordem em que devem ser executadas; cada uma referencia o módulo da e
 | 9   | `/frota` e `/frota/:id` a ler de `vehicle_categories`/`vehicles`/`rates`                                | M1     | 5          | Por fazer | Preço «desde» correto para 2 dias                 |
 | 10  | `booking-draft`, `booking-quote`, retoma por e-mail                                                     | M3     | 7          | Por fazer | Rascunho sobrevive a refresh e a 72 h             |
 | 11  | `ocr-document` + passo 3 com pré-preenchimento e validação de idade/carta                               | M3/M4  | 10         | Por fazer | 90% dos campos preenchidos em documentos de teste |
-| 12  | Stripe: `booking-submit`, `stripe-webhook`, caução, 3 modalidades, MB WAY/Multibanco                    | M3     | 10         | Por fazer | Webhook confirma; sem webhook expira em 30 min    |
-| 13  | `confirm-booking`: `assign_vehicle`, pontos, página de confirmação                                      | M3     | 12         | Por fazer | Viatura atribuída; `no_overlap` nunca viola       |
+| 12  | Stripe: `booking-submit`, `stripe-webhook`, caução, 3 modalidades, MB WAY/Multibanco                    | M3     | 10         | Feito (2027-01-01; MB WAY/Multibanco à espera da conta Stripe) | Webhook confirma; sem webhook expira em 30 min    |
+| 13  | `confirm-booking`: `assign_vehicle`, pontos, página de confirmação                                      | M3     | 12         | Feito (2027-01-01) | Viatura atribuída; `no_overlap` nunca viola       |
 | 14  | `generate-contract` (templates por tipo, declaração < 24 anos) + `signature` DocuSeal + webhook         | M4     | 13         | Por fazer | PDF assinado em Storage em < 10 min no teste      |
 | 15  | `send-message` + templates WhatsApp (360dialog) e e-mail; lembrete e avaliação por cron                 | M5     | 13         | Por fazer | Confirmação em < 60 s; retries                    |
 | 16  | `whatsapp-webhook` → `conversations`/`messages`; inbox no admin (Realtime)                              | M5     | 15         | Por fazer | Mensagem inbound visível em < 5 s                 |

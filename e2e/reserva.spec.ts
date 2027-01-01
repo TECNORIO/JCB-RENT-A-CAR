@@ -45,6 +45,14 @@ test("os 4 passos com orçamento do servidor, rascunho na base e retoma por link
   // Passo 4 → modalidade online (−5 %): (102 + 24 + 12) × 0,95 = 131,10 €
   await expect(page.getByText("131,10 €").first()).toBeVisible({ timeout: 10_000 });
 
+  // Pagamento: submissão cria pagamento + caução pendentes; simulação confirma e atribui viatura
+  await page.getByRole("checkbox", { name: /cartão de crédito/ }).check();
+  await page.getByRole("button", { name: /Pagar .* e confirmar|Confirmar reserva/ }).click();
+  await page.getByRole("button", { name: /Simular pagamento/ }).click();
+  await expect(page).toHaveURL(/\/reserva\/confirmacao\?ref=/);
+  await expect(page.getByTestId("estado-reserva")).toContainText(/confirmada/, { timeout: 10_000 });
+  await expect(page.getByTestId("estado-reserva")).toContainText(/JC$|[A-Z]{2}-\d{2}-JC/);
+
   // Rascunho gravado na base com o cliente ligado
   const sql = postgres(DB, { prepare: false });
   type Row = { id: string; total: string; token: string; email: string; state: { step: number } };
@@ -53,20 +61,36 @@ test("os 4 passos com orçamento do servidor, rascunho na base e retoma por link
     rows = await sql<Row[]>`
       select b.id, b.total, b.resume_token as token, c.email, b.ai_notes as state
       from core.bookings b join core.customers c on c.id = b.customer_id
-      where c.email = 'maria.teste@example.com' and b.status = 'rascunho' and (b.ai_notes->>'step')::int >= 3
+      where c.email = 'maria.teste@example.com' and b.status = 'confirmada'
       order by b.updated_at desc limit 1`;
     if (rows.length === 0) await new Promise((r) => setTimeout(r, 250));
   }
   expect(rows).toHaveLength(1);
   expect(Number(rows[0]!.total)).toBe(131.1);
-  expect(rows[0]!.state.step).toBe(3);
+  const pay = await sql<
+    Array<{ kind: string; status: string }>
+  >`select kind, status from core.payments where booking_id = ${rows[0]!.id}::uuid order by kind::text`;
+  expect(pay.map((p) => `${p.kind}:${p.status}`)).toEqual([
+    "caucao:autorizado",
+    "pagamento:capturado",
+  ]);
+  const items = await sql<
+    Array<{ n: number }>
+  >`select count(*)::int as n from core.booking_items where booking_id = ${rows[0]!.id}::uuid`;
+  expect(items[0]!.n).toBeGreaterThanOrEqual(3);
+  const pts = await sql<
+    Array<{ points: number }>
+  >`select points from core.points_ledger where booking_id = ${rows[0]!.id}::uuid and kind = 'ganho'`;
+  expect(pts[0]!.points).toBe(131);
 
-  // Retoma por link: reabre a reserva com a viatura escolhida
+  // O link de retoma deixa de funcionar depois de confirmada
   await page.goto(`/reserva/retomar/${rows[0]!.token}`);
-  await expect(page).toHaveURL(/\/reserva\?/);
-  await expect(page.getByRole("heading", { name: /Pacotes de proteção/ })).toBeVisible(); // reabre no passo 2
-  await expect(page.getByText("138,00 €").first()).toBeVisible(); // Plus + GPS repostos; −5 % só no passo 4
+  await expect(page.getByText(/expirou/)).toBeVisible();
 
+  await sql`delete from core.points_ledger where booking_id = ${rows[0]!.id}::uuid`;
+  await sql`delete from core.payments where booking_id = ${rows[0]!.id}::uuid`;
+  await sql`delete from core.booking_items where booking_id = ${rows[0]!.id}::uuid`;
+  await sql`delete from core.customer_documents where booking_id = ${rows[0]!.id}::uuid`;
   await sql`delete from core.bookings where customer_id = (select id from core.customers where email = 'maria.teste@example.com') or (status = 'rascunho' and customer_id is null and total = 131.10)`;
   await sql`delete from core.customers where email = 'maria.teste@example.com'`;
   await sql.end();

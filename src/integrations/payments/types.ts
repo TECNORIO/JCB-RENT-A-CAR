@@ -1,31 +1,41 @@
-// Pagamentos — fornecedor previsto: Stripe. Valores sempre em cêntimos de euro.
+// Pagamentos — fornecedor: Stripe. Valores sempre em cêntimos de euro.
 export type PaymentMethodKind = "cartao" | "mbway" | "multibanco";
-export type PaymentStatus = "pendente" | "pago" | "falhado" | "reembolsado";
+export type PaymentStatus =
+  "pendente" | "autorizado" | "pago" | "falhado" | "reembolsado" | "cancelado";
 
 export interface CreatePaymentInput {
   bookingRef: string;
   amountCents: number;
-  method: PaymentMethodKind;
   customerEmail: string;
+  description: string;
   /** Evita cobranças duplicadas em repetições do mesmo pedido. */
   idempotencyKey: string;
+  metadata?: Record<string, string>;
 }
-export interface Payment {
+export interface PaymentIntentInfo {
   id: string;
   status: PaymentStatus;
   amountCents: number;
+  /** Para o Payment Element no browser. */
+  clientSecret: string | null;
 }
-/** Pré-autorização da caução em cartão de crédito. */
-export interface DepositHold {
+export interface WebhookEvent {
   id: string;
-  status: "autorizada" | "capturada" | "libertada";
-  amountCents: number;
+  type: string; // payment_intent.succeeded, payment_intent.amount_capturable_updated, payment_intent.payment_failed, charge.refunded…
+  intentId: string | null;
+  amountCents: number | null;
+  metadata: Record<string, string>;
 }
 
 export interface PaymentsAdapter {
-  createPayment(input: CreatePaymentInput): Promise<Payment>;
-  refundPayment(paymentId: string, amountCents: number): Promise<Payment>;
-  holdDeposit(input: Omit<CreatePaymentInput, "method">): Promise<DepositHold>;
-  captureDeposit(holdId: string, amountCents: number): Promise<DepositHold>;
-  releaseDeposit(holdId: string): Promise<DepositHold>;
+  readonly provider: "mock" | "stripe";
+  /** Cobrança (captura automática). */
+  createPayment(input: CreatePaymentInput): Promise<PaymentIntentInfo>;
+  /** Pré-autorização da caução em cartão (captura manual). */
+  holdDeposit(input: CreatePaymentInput): Promise<PaymentIntentInfo>;
+  captureDeposit(intentId: string, amountCents: number): Promise<PaymentIntentInfo>;
+  releaseDeposit(intentId: string): Promise<PaymentIntentInfo>;
+  refundPayment(intentId: string, amountCents: number): Promise<PaymentIntentInfo>;
+  /** Valida a assinatura e normaliza o evento; null se inválido. */
+  parseWebhook(rawBody: string, signature: string | null): Promise<WebhookEvent | null>;
 }

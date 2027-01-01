@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
+import { getBookingStatus } from "@/modules/reservas/submit.functions";
 import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { loadConfirmed, type ConfirmedBooking } from "@/modules/reservas/draft";
@@ -11,6 +13,7 @@ import { CancellationNotice } from "@/modules/reservas/components/CancellationNo
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/reserva/confirmacao")({
+  validateSearch: z.object({ ref: z.string().optional() }),
   head: () => ({
     meta: [
       { title: t.confirmation.metaTitle },
@@ -29,6 +32,13 @@ function Confirmacao() {
   const { data: v } = useQuery({
     ...vehicleQuery(b?.vehicleId ?? ""),
     enabled: Boolean(b?.vehicleId),
+  });
+  const { ref: refParam } = Route.useSearch();
+  const live = useQuery({
+    queryKey: ["estado-reserva", refParam],
+    queryFn: () => getBookingStatus({ data: { ref: refParam! } }),
+    enabled: Boolean(refParam),
+    refetchInterval: (q) => (q.state.data?.status === "pendente_pagamento" ? 3000 : false),
   });
 
   if (b === undefined) return <div className="py-20" />;
@@ -56,6 +66,12 @@ function Confirmacao() {
           <strong className="text-brand">{b.ref}</strong>
           {t.confirmation.sentTo(b.customer.email)}
         </p>
+        {live.data && (
+          <p className="mt-2 text-sm" data-testid="estado-reserva">
+            {t.confirmationStatus[live.data.status] ?? live.data.status}
+            {live.data.vehicle ? ` · ${live.data.vehicle}` : ""}
+          </p>
+        )}
       </div>
       <dl className="mt-6 divide-y divide-border rounded-[var(--radius-card)] border-l-4 border-brand bg-muted">
         {[

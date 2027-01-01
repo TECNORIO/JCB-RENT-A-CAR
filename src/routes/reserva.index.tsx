@@ -5,6 +5,12 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { CreditCard, Gift, Smartphone, Landmark, Minus, Plus } from "lucide-react";
 import { fleetQuery } from "@/modules/frota/queries";
+import { PaymentStep } from "@/modules/reservas/components/PaymentStep";
+import {
+  submitBooking,
+  type SubmitInput,
+  type SubmitResult,
+} from "@/modules/reservas/submit.functions";
 import {
   availabilityQuery,
   availabilityInputSchema,
@@ -197,9 +203,34 @@ function ReservaPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const [submission, setSubmission] = useState<SubmitResult | null>(null);
+  const submit = useMutation({
+    mutationFn: (input: SubmitInput) => submitBooking({ data: input }),
+    onSuccess: (r) => setSubmission(r),
+  });
+
   function confirm() {
-    if (!vehicle || !q || !customer || !hasCreditCard) return;
-    const ref = `JCB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    if (!vehicle || !q || !customer || !hasCreditCard || !quoteInput) return;
+    if (!draftId) {
+      // Sem base de dados (dev de UI): mantém o fluxo local antigo
+      const ref = `JCB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      finish(ref);
+      return;
+    }
+    submit.mutate({
+      ...quoteInput,
+      draftId,
+      step: 3,
+      customer,
+      sendResumeEmail: false,
+      paymentMethod: method,
+      acceptTerms: true,
+      hasCreditCard: true,
+    });
+  }
+
+  function finish(ref: string) {
+    if (!vehicle || !q || !customer) return;
     saveConfirmed({
       ref,
       createdAt: new Date().toISOString(),
@@ -218,7 +249,7 @@ function ReservaPage() {
       payAtCounter: q.payAtCounter,
       deductible: q.deductible,
     });
-    navigate({ to: "/reserva/confirmacao" });
+    navigate({ to: "/reserva/confirmacao", search: { ref } });
   }
 
   return (
@@ -546,12 +577,27 @@ function ReservaPage() {
                   </div>
                 </div>
                 <CancellationNotice />
-                <p className="text-xs text-muted-foreground">{t.booking.simulated}</p>
-                <Button variant="cta" size="xl" disabled={!hasCreditCard} onClick={confirm}>
-                  {paymentMode === "balcao"
-                    ? t.booking.confirm
-                    : t.booking.payAndConfirm(eur(q.payNow))}
-                </Button>
+                {submission ? (
+                  <PaymentStep submission={submission} onDone={finish} />
+                ) : (
+                  <>
+                    <Button
+                      variant="cta"
+                      size="xl"
+                      disabled={!hasCreditCard || submit.isPending}
+                      onClick={confirm}
+                    >
+                      {submit.isPending
+                        ? t.payment.processing
+                        : paymentMode === "balcao"
+                          ? t.booking.confirm
+                          : t.booking.payAndConfirm(eur(q.payNow))}
+                    </Button>
+                    {submit.isError && (
+                      <p className="text-sm text-destructive">{t.payment.failed}</p>
+                    )}
+                  </>
+                )}
               </div>
             )}
 
