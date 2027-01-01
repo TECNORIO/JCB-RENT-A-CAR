@@ -76,3 +76,33 @@ test("link de retoma inválido mostra mensagem de expirado", async ({ page }) =>
   await page.goto("/reserva/retomar/00000000-0000-0000-0000-000000000000");
   await expect(page.getByText(/expirou/)).toBeVisible();
 });
+
+test("carregar um documento no passo 3 guarda-o e regista o OCR", async ({ page, request }) => {
+  const { lev, dev } = dates(8, 2);
+  await page.goto(
+    `/reserva?lev=balcao&dev=balcao&levData=${lev}&devData=${dev}&idade=30&carta=5&tipo=ligeiro`,
+  );
+  await page
+    .locator("article", { hasText: "Grupo L-B" })
+    .first()
+    .getByRole("button", { name: /escolher/i })
+    .click();
+  await page.getByRole("button", { name: /^continuar$/i }).click();
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await page
+    .locator('input[type="file"][aria-label="Carta de condução"]')
+    .setInputFiles({ name: "carta.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText(/OCR simulado|Lido \(confiança/)).toBeVisible({ timeout: 10_000 });
+  const sql = postgres(DB, { prepare: false });
+  const rows = await sql<Array<{ kind: string; storage_path: string }>>`
+    select kind, storage_path from core.customer_documents order by created_at desc limit 1`;
+  expect(rows[0]?.kind).toBe("carta");
+  expect(rows[0]?.storage_path).toMatch(/^documents\//);
+  await sql`delete from core.customer_documents`;
+  await sql`delete from core.bookings where status = 'rascunho'`;
+  await sql.end();
+  void request;
+});

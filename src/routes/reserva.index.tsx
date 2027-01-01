@@ -438,6 +438,7 @@ function ReservaPage() {
               <div className="rounded-[var(--radius-card)] bg-card p-5">
                 <h2 className="mb-4 text-3xl uppercase">{t.booking.steps[2]}</h2>
                 <CustomerForm
+                  draftId={draftId}
                   pickup={pickup}
                   vehicleMinAge={vehicle.minAge}
                   defaultValues={customer ?? undefined}

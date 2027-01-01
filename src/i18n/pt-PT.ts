@@ -207,6 +207,19 @@ export const ptPT = {
     addressPending: "a indicar",
   },
 
+  documents: {
+    title: "Documentos",
+    help: "Fotografe ou carregue o documento de identificação, a carta de condução e um comprovativo de morada. Lemos os dados automaticamente para lhe poupar tempo; confirme-os abaixo. Os ficheiros são guardados de forma privada e eliminados 30 dias após o fim do contrato.",
+    kinds: {
+      cc: "Cartão de Cidadão / passaporte",
+      carta: "Carta de condução",
+      morada: "Comprovativo de morada",
+      passaporte: "Passaporte",
+    },
+    reading: "A ler o documento…",
+    read: (pct: number) => `Lido (confiança ${pct} %). Confirme os campos.`,
+    saved: "Guardado.",
+  },
   quoteLines: {
     daily: "Diária",
     coverage: "Cobertura",
@@ -399,8 +412,7 @@ export const ptPT = {
       vehicleMinAge: (age: number) =>
         `Esta viatura exige pelo menos ${age} anos. Escolha outra viatura no passo 1.`,
     },
-    documentsNote:
-      "Os documentos originais serão verificados no levantamento. O envio de cópias digitais ficará disponível na sua área de cliente.",
+    documentsNote: "Os documentos originais serão verificados no levantamento.",
     acceptBefore: "Li e aceito os ",
     acceptMiddle: ", a ",
     acceptAnd: " e a ",

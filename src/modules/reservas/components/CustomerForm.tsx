@@ -4,6 +4,8 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import type { CustomerDetails } from "@/modules/clientes/types";
 import { t } from "@/i18n";
+import type { DocumentKind, OcrFields } from "@/integrations/ocr/types";
+import { DocumentUploader } from "./DocumentUploader";
 import { ageAt, MIN_DRIVER_AGE, MIN_LICENCE_YEARS } from "../rules";
 import { cn } from "@/lib/utils";
 
@@ -71,20 +73,39 @@ export function CustomerForm({
   vehicleMinAge,
   defaultValues,
   onSubmit,
+  draftId,
 }: {
   pickup: Date;
   vehicleMinAge: number;
   defaultValues?: Partial<CustomerDetails> | undefined;
   onSubmit: (c: CustomerDetails) => void;
+  draftId?: string | undefined;
 }) {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(customerSchemaFor(pickup, vehicleMinAge)),
     defaultValues: defaultValues as Partial<FormValues>,
   });
+
+  // Pré-preenchimento a partir do OCR: só campos vazios, nunca sobrepõe o que o cliente escreveu.
+  function applyOcr(kind: DocumentKind, f: OcrFields) {
+    const set = (name: keyof FormValues, v: string | undefined) => {
+      if (!v) return;
+      const el = document.getElementById(`c-${name}`) as HTMLInputElement | null;
+      if (el && el.value) return;
+      setValue(name, v, { shouldDirty: true, shouldValidate: false });
+    };
+    set("nome", f.fullName);
+    set("dataNascimento", f.birthDate);
+    if (kind === "carta") set("cartaConducao", f.licenceNumber);
+    else set("documentoId", f.documentNumber);
+    set("morada", f.address);
+    set("nif", f.nif);
+  }
 
   return (
     <form
@@ -94,6 +115,7 @@ export function CustomerForm({
       )}
       className="space-y-4"
     >
+      <DocumentUploader draftId={draftId} pickup={pickup} onFields={applyOcr} />
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map((f) => (
           <div key={f.name} className={cn(f.full && "sm:col-span-2")}>
