@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
 import { CreditCard, Gift, Smartphone, Landmark, Minus, Plus } from "lucide-react";
 import { fleetQuery } from "@/modules/frota/queries";
@@ -8,7 +9,13 @@ import {
   availabilityQuery,
   availabilityInputSchema,
 } from "@/modules/reservas/availability.functions";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  quoteQuery,
+  saveDraft,
+  type DraftInput,
+  type QuoteInput,
+} from "@/modules/reservas/booking.functions";
 import { bookingSearchSchema, describeLocation } from "@/modules/reservas/search";
 import {
   ageAt,
@@ -42,7 +49,7 @@ import { pointsForOnlinePayment } from "@/modules/clientes/points";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/reserva/")({
-  validateSearch: bookingSearchSchema,
+  validateSearch: bookingSearchSchema.extend({ rascunho: z.string().uuid().optional() }),
   loader: ({ context }) => context.queryClient.ensureQueryData(fleetQuery()),
   head: () => ({
     meta: [
@@ -63,10 +70,33 @@ function ReservaPage() {
   const [step, setStep] = useState(0);
   const [maxReached, setMaxReached] = useState(0);
   const [vehicleId, setVehicleId] = useState<string | undefined>(search.viatura);
-  const [protection, setProtection] = useState<ProtectionId>("base");
-  const [extraQty, setExtraQty] = useState<Partial<Record<ExtraId, number>>>({});
+  const resumed = useMemo(() => {
+    if (typeof window === "undefined" || !search.rascunho) return null;
+    try {
+      const raw = sessionStorage.getItem(`jcb:rascunho:${search.rascunho}`);
+      return raw
+        ? (JSON.parse(raw) as {
+            step: number;
+            protection: ProtectionId;
+            extras: Partial<Record<ExtraId, number>>;
+            paymentMode: PaymentModeId;
+          })
+        : null;
+    } catch {
+      return null;
+    }
+  }, [search.rascunho]);
+  const [protection, setProtection] = useState<ProtectionId>(resumed?.protection ?? "base");
+  const [extraQty, setExtraQty] = useState<Partial<Record<ExtraId, number>>>(resumed?.extras ?? {});
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
-  const [paymentMode, setPaymentMode] = useState<PaymentModeId>("online");
+  const [paymentMode, setPaymentMode] = useState<PaymentModeId>(resumed?.paymentMode ?? "online");
+  useEffect(() => {
+    if (resumed && resumed.step > 0) {
+      setStep(Math.min(resumed.step, 1));
+      setMaxReached(Math.min(resumed.step, 1));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [method, setMethod] = useState<PaymentMethod>("cartao");
   const [hasCreditCard, setHasCreditCard] = useState(false);
 
@@ -100,7 +130,24 @@ function ReservaPage() {
     enabled: Boolean(availabilityInput) && itineraryOk,
   });
 
-  const q = vehicle
+  // Orçamento oficial (servidor). O cálculo local serve só como pré-visualização imediata.
+  const deliveryFee = availability.data?.ok
+    ? (availability.data.delivery.pickup?.fee ?? 0) + (availability.data.delivery.dropoff?.fee ?? 0)
+    : 0;
+  const quoteInput: QuoteInput | null =
+    vehicle && availabilityInput
+      ? {
+          search: availabilityInput,
+          vehicleId: vehicle.id,
+          protection,
+          extras: extraQty,
+          paymentMode,
+          pointsToUse: 0,
+          deliveryFee,
+        }
+      : null;
+  const serverQuote = useQuery(quoteQuery(quoteInput));
+  const localQuote = vehicle
     ? quote({
         vehicle,
         days,
@@ -110,6 +157,32 @@ function ReservaPage() {
         paymentMode,
       })
     : null;
+  const q = serverQuote.data ?? localQuote;
+
+  // Rascunho no servidor: guardado ao avançar de passo; após os dados pessoais envia o link de retoma.
+  const [draftId, setDraftId] = useState<string | undefined>(search.rascunho);
+  const draft = useMutation({
+    mutationFn: (input: DraftInput) => saveDraft({ data: input }),
+    onSuccess: (r) => {
+      if (r.draftId) setDraftId(r.draftId);
+    },
+  });
+  const lastSaved = useRef<string>("");
+  useEffect(() => {
+    if (!quoteInput || step === 0) return;
+    const payload: DraftInput = {
+      ...quoteInput,
+      ...(draftId ? { draftId } : {}),
+      step,
+      sendResumeEmail: Boolean(customer) && step >= 3,
+      ...(customer ? { customer } : {}),
+    };
+    const key = JSON.stringify(payload);
+    if (key === lastSaved.current) return;
+    lastSaved.current = key;
+    draft.mutate(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, quoteInput, customer, draftId]);
 
   function saveCustomer(c: CustomerDetails) {
     setCustomer(c);
@@ -140,7 +213,7 @@ function ReservaPage() {
       customer,
       total: q.total,
       youngDriverFee: q.young,
-      points: pointsForOnlinePayment(q.payNow),
+      points: serverQuote.data?.pointsEarned ?? pointsForOnlinePayment(q.payNow),
       payNow: q.payNow,
       payAtCounter: q.payAtCounter,
       deductible: q.deductible,

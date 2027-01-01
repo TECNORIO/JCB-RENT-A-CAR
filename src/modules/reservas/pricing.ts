@@ -1,21 +1,21 @@
-// SIMULAÇÃO de preços para a Fase A. O cálculo oficial passará para o servidor
-// (server function + base de dados) na fase seguinte; o browser só mostra estimativas.
+// Pré-visualização de preços no browser (valores alinhados com o seed). O cálculo oficial
+// é o de `getQuote` (servidor, a partir da base de dados) — ver booking.functions.ts.
 import type { Vehicle } from "@/data/fleet";
 import { t } from "@/i18n";
 import { youngDriverFee } from "./rules";
 
 export const protectionPackages = [
   { id: "base", ...t.pricing.protection.base, perDay: 0, deductibleFactor: 1 },
-  { id: "plus", ...t.pricing.protection.plus, perDay: 9, deductibleFactor: 0.5 },
+  { id: "plus", ...t.pricing.protection.plus, perDay: 8, deductibleFactor: 0.5 },
   { id: "total", ...t.pricing.protection.total, perDay: 16, deductibleFactor: 0 },
 ] as const;
 export type ProtectionId = (typeof protectionPackages)[number]["id"];
 
 export const extras = [
-  { id: "gps", name: t.pricing.extras.gps, perDay: 5, max: 1 },
-  { id: "cadeira", name: t.pricing.extras.cadeira, perDay: 6, max: 3 },
-  { id: "condutor", name: t.pricing.extras.condutor, perDay: 7, max: 2 },
-  { id: "km", name: t.pricing.extras.km, perDay: 6, max: 1 },
+  { id: "gps", name: t.pricing.extras.gps, perDay: 4, max: 1 },
+  { id: "cadeira", name: t.pricing.extras.cadeira, perDay: 5, max: 2 },
+  { id: "condutor", name: t.pricing.extras.condutor, perDay: 6, max: 2 },
+  { id: "km", name: t.pricing.extras.km, perDay: 7, max: 1 },
 ] as const;
 export type ExtraId = (typeof extras)[number]["id"];
 

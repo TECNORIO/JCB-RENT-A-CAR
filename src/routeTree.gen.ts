@@ -24,6 +24,7 @@ import { Route as FrotaIndexRouteImport } from './routes/frota.index'
 import { Route as FrotaIdRouteImport } from './routes/frota.$id'
 import { Route as ReservaIndexRouteImport } from './routes/reserva.index'
 import { Route as ReservaConfirmacaoRouteImport } from './routes/reserva.confirmacao'
+import { Route as ReservaRetomarTokenRouteImport } from './routes/reserva.retomar.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +101,11 @@ const ReservaConfirmacaoRoute = ReservaConfirmacaoRouteImport.update({
   path: '/reserva/confirmacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReservaRetomarTokenRoute = ReservaRetomarTokenRouteImport.update({
+  id: '/reserva/retomar/$token',
+  path: '/reserva/retomar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/reserva/confirmacao': typeof ReservaConfirmacaoRoute
   '/frota/': typeof FrotaIndexRoute
   '/reserva/': typeof ReservaIndexRoute
+  '/reserva/retomar/$token': typeof ReservaRetomarTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/reserva/confirmacao': typeof ReservaConfirmacaoRoute
   '/frota': typeof FrotaIndexRoute
   '/reserva': typeof ReservaIndexRoute
+  '/reserva/retomar/$token': typeof ReservaRetomarTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/reserva/confirmacao': typeof ReservaConfirmacaoRoute
   '/frota/': typeof FrotaIndexRoute
   '/reserva/': typeof ReservaIndexRoute
+  '/reserva/retomar/$token': typeof ReservaRetomarTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/reserva/confirmacao'
     | '/frota/'
     | '/reserva/'
+    | '/reserva/retomar/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/reserva/confirmacao'
     | '/frota'
     | '/reserva'
+    | '/reserva/retomar/$token'
   id:
     | '__root__'
     | '/'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/reserva/confirmacao'
     | '/frota/'
     | '/reserva/'
+    | '/reserva/retomar/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   ReservaConfirmacaoRoute: typeof ReservaConfirmacaoRoute
   FrotaIndexRoute: typeof FrotaIndexRoute
   ReservaIndexRoute: typeof ReservaIndexRoute
+  ReservaRetomarTokenRoute: typeof ReservaRetomarTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservaConfirmacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reserva/retomar/$token': {
+      id: '/reserva/retomar/$token'
+      path: '/reserva/retomar/$token'
+      fullPath: '/reserva/retomar/$token'
+      preLoaderRoute: typeof ReservaRetomarTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReservaConfirmacaoRoute: ReservaConfirmacaoRoute,
   FrotaIndexRoute: FrotaIndexRoute,
   ReservaIndexRoute: ReservaIndexRoute,
+  ReservaRetomarTokenRoute: ReservaRetomarTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

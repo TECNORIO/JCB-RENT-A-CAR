@@ -15,3 +15,6 @@
 - 2026-12-29 — **Pesquisa**: o browser só pré-valida; o servidor recalcula tudo e devolve códigos de erro estáveis (`reserva_minima_2_dias`, `fora_do_raio`, …) traduzidos em `i18n.availability.errors`. A taxa de entrega é cobrada por sentido (levantamento e devolução) a `delivery_fee_per_km` do balcão.
 - 2026-12-29 — **Anos de carta** passam a ser pedidos no widget (campo `carta`), porque a regra «2 anos de carta» não se verifica só pela idade.
 - 2026-12-29 — O middleware de cliente que anexa o token Supabase segue anónimo quando o Supabase não está configurado (pesquisa pública funciona sem Auth).
+- 2027-01-01 — **Orçamento**: o browser mostra uma pré-visualização local imediata e substitui-a pelo orçamento do servidor assim que chega; o valor gravado e cobrado é sempre o do servidor (`Quote.lines` guardadas em `booking_items` na confirmação — tarefa 13). O estado do wizard (cobertura, extras, modalidade) guarda-se em `bookings.ai_notes` enquanto é rascunho.
+- 2027-01-01 — **Retoma**: o link reabre no passo guardado (limitado ao passo 2, porque os dados pessoais não ficam no browser); o cliente fica associado pelo e-mail (`core.customers` com upsert por e-mail).
+- 2027-01-01 — **Pendentes da administração**: lista única em `docs/tarefas_pendentes/README.md` (fonte) e `core.pending_tasks` (para o ecrã `/admin/pendentes`, tarefa 17).

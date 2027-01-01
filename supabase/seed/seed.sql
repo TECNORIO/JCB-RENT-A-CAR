@@ -88,3 +88,23 @@ on conflict (id) do nothing;
 insert into core.agents (location_id, kind, status, code, name, email, phone, commission_pct) values
  ('11111111-1111-1111-1111-111111111111', 'comercial', 'ativo', 'ST-001', 'Agente de exemplo', 'agente@jcbrentacar.com', '+351910242448', 5)
 on conflict (code) do nothing;
+
+-- Pendentes da administração (espelho de docs/tarefas_pendentes/README.md)
+insert into core.pending_tasks (title, owner, blocks, priority) values
+ ('Fotografias reais das viaturas e logótipo em alta resolução', 'JCB', 'Tarefa 0.6', 'alta'),
+ ('Frota real (matrícula, marca, modelo, ano, km, categoria) e tarifas atuais', 'JCB', 'Go-live (24)', 'alta'),
+ ('Servidor Hetzner: IP, tipo, SO, diagnóstico e via de acesso', 'JCB', 'Tarefa 24', 'alta'),
+ ('Software de faturação certificado (Triplex10 a confirmar) e chaves de API', 'JCB', 'Tarefa 19', 'alta'),
+ ('Conta Stripe (teste e produção), MB WAY/Multibanco', 'JCB', 'Tarefa 12', 'alta'),
+ ('WhatsApp Business API (360dialog) para o 910 242 448 e templates', 'JCB', 'Tarefa 15', 'media'),
+ ('Resend + SPF/DKIM/DMARC de jcbrentacar.com', 'JCB', 'Tarefa 15/24', 'media'),
+ ('Assinatura digital: DocuSeal no servidor ou conta Yousign', 'Claude/JCB', 'Tarefa 14', 'media'),
+ ('Chave Google Maps Platform', 'JCB', 'Tarefa 8 (produção)', 'media'),
+ ('Fornecedor de OCR/Document AI', 'Claude propõe, JCB aprova', 'Tarefa 11', 'media'),
+ ('Moradas, horários e data de abertura de Leiria e Lisboa', 'JCB', 'Ativação dos balcões', 'baixa'),
+ ('Lista final de redes sociais para o rodapé', 'JCB', '—', 'baixa'),
+ ('Recalibração do cronograma SIGA com o BPF; contratação dos 2 perfis', 'JCB', 'Gates SIGA', 'alta'),
+ ('DPIA e DPAs com fornecedores antes da Fase C', 'Claude redige, JCB aprova', 'Tarefa 36', 'media'),
+ ('Fornecedor de telemática OBD (até 30 viaturas)', 'JCB', 'Tarefa 30', 'baixa'),
+ ('Licenças Power BI Pro', 'JCB', 'Tarefa 35', 'baixa'),
+ ('Textos legais definitivos (contrato, termos, cancelamento, privacidade)', 'JCB/advogado', 'Go-live (24)', 'alta');

@@ -207,6 +207,22 @@ export const ptPT = {
     addressPending: "a indicar",
   },
 
+  quoteLines: {
+    daily: "Diária",
+    coverage: "Cobertura",
+    young: "Suplemento condutor jovem",
+    delivery: "Entrega e recolha na morada",
+    mode: "Ajuste da modalidade de pagamento",
+    points: "Desconto JCB Pontos",
+  },
+  draft: {
+    resumeSubject: "Retome a sua reserva — JCB Rent a Car",
+    resumeBody: (link: string) =>
+      `Guardámos a sua reserva. Pode retomá-la nas próximas 72 horas aqui:\n${link}\n\nJCB Rent a Car · 252 026 026 · geral@jcbrentacar.com`,
+    resumed: "Reserva retomada. Continue onde ficou.",
+    expired: "Este rascunho expirou ou já não existe. Faça uma nova pesquisa.",
+    saved: "Rascunho guardado. Enviámos um link por e-mail para retomar mais tarde.",
+  },
   availability: {
     searching: "A procurar viaturas disponíveis…",
     station: (name: string) => `Balcão: ${name}`,
